@@ -1,0 +1,34 @@
+const express = require('express');
+const router = express.Router();
+const Product = require('../models/Product'); // Import cái Khuôn (Model) mình vừa tạo
+
+// 1. API: THÊM MỘT ĐÔI GIÀY MỚI (POST)
+router.post('/', async (req, res) => {
+    try {
+        // Lấy dữ liệu người dùng gửi lên từ req.body và nhét vào Khuôn Product
+        const newProduct = new Product(req.body); 
+        
+        // Lưu vào MongoDB
+        const savedProduct = await newProduct.save(); 
+        
+        // Trả về dữ liệu đôi giày vừa lưu thành công (Mã 201: Created)
+        res.status(201).json(savedProduct); 
+    } catch (err) {
+        res.status(500).json({ message: "Lỗi server khi thêm sản phẩm", error: err });
+    }
+});
+
+// 2. API: LẤY DANH SÁCH TẤT CẢ GIÀY (GET)
+router.get('/', async (req, res) => {
+    try {
+        // Tìm toàn bộ dữ liệu trong bảng Product
+        const products = await Product.find(); 
+        
+        // Trả về danh sách (Mã 200: OK)
+        res.status(200).json(products); 
+    } catch (err) {
+        res.status(500).json({ message: "Lỗi server khi lấy danh sách", error: err });
+    }
+});
+
+module.exports = router;

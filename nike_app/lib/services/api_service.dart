@@ -1,0 +1,28 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../models/product.dart';
+
+class ApiService {
+  // LƯU Ý QUAN TRỌNG:
+  // - Nếu bạn dùng máy ảo Android (Emulator), dùng '10.0.2.2'
+  // - Nếu dùng iOS Simulator hoặc chạy trên Web, dùng 'localhost'
+  // - Nếu cắm cáp điện thoại thật, dùng địa chỉ IPv4 của máy tính (VD: 192.168.1.x)
+  static const String baseUrl = 'http://10.0.2.2:5000/api';
+
+  static Future<List<Product>> getProducts() async {
+    try {
+      final response = await http.get(Uri.parse('$baseUrl/products'));
+
+      if (response.statusCode == 200) {
+        // Dịch cục JSON thành List
+        List jsonResponse = json.decode(response.body);
+        // Map từng phần tử trong List thành object Product
+        return jsonResponse.map((item) => Product.fromJson(item)).toList();
+      } else {
+        throw Exception('Lỗi server: Không thể tải sản phẩm');
+      }
+    } catch (e) {
+      throw Exception('Lỗi kết nối: $e');
+    }
+  }
+}
