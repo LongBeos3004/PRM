@@ -101,7 +101,7 @@ class ProductDetailScreen extends StatelessWidget {
             // 2. Hiển thị một cái thông báo nhỏ (SnackBar) bật lên từ dưới đáy màn hình
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Đã thêm ${product.name} vào giỏ hàng! 🛒'),
+                content: Text('Đã thêm ${product.name} vào giỏ hàng'),
                 duration: Duration(seconds: 2), // Hiện 2 giây rồi tự tắt
                 backgroundColor: Colors.green, // Màu xanh lá báo thành công
               ),

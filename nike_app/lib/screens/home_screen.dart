@@ -7,6 +7,7 @@ import '../services/api_service.dart';
 
 // 1. THÊM DÒNG IMPORT NÀY ĐỂ KẾT NỐI VỚI MÀN HÌNH CHI TIẾT
 import 'product_detail_screen.dart';
+import 'cart_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -45,8 +46,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   IconButton(
                     icon: Icon(Icons.shopping_cart, size: 28),
                     onPressed: () {
-                      // Lát nữa mình sẽ làm lệnh chuyển sang màn hình Giỏ hàng ở đây
-                      print('Mở giỏ hàng');
+                      // Chuyển sang màn hình Giỏ hàng
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => CartScreen()),
+                      );
                     },
                   ),
                   // Chỉ vẽ cái chấm đỏ chứa số lượng NẾU trong giỏ có đồ (> 0)
