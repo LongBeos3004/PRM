@@ -5,6 +5,8 @@ require('dotenv').config();
 
 const app = express();
 
+const Order = require('./models/Order');
+
 // Middleware
 app.use(express.json());
 app.use(cors());
@@ -26,4 +28,30 @@ app.get('/api', (req, res) => {
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
     console.log(`🚀 Server backend đang chạy tại port ${PORT}`);
+});
+
+// API Tạo đơn hàng mới
+app.post('/api/orders', async (req, res) => {
+  try {
+    // Lấy dữ liệu từ App Flutter gửi lên
+    const { customerName, phone, address, totalAmount, items } = req.body;
+
+    // Tạo một đơn hàng mới bằng Mongoose
+    const newOrder = new Order({
+      customerName,
+      phone,
+      address,
+      totalAmount,
+      items
+    });
+
+    // Lưu vào MongoDB
+    const savedOrder = await newOrder.save();
+
+    // Phản hồi lại cho App Flutter biết là đã thành công
+    res.status(201).json({ message: 'Đặt hàng thành công', order: savedOrder });
+  } catch (error) {
+    console.error('Lỗi khi lưu đơn hàng:', error);
+    res.status(500).json({ message: 'Lỗi server khi đặt hàng' });
+  }
 });
