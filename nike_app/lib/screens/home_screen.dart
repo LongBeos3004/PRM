@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:provider/provider.dart';
+import '../providers/cart_provider.dart';
 import '../models/product.dart';
 import '../services/api_service.dart';
+
+// 1. THÊM DÒNG IMPORT NÀY ĐỂ KẾT NỐI VỚI MÀN HÌNH CHI TIẾT
+import 'product_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -14,7 +19,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    // Gọi API ngay khi màn hình vừa mở lên
     futureProducts = ApiService.getProducts();
   }
 
@@ -31,91 +35,140 @@ class _HomeScreenState extends State<HomeScreen> {
         foregroundColor: Colors.black,
         elevation: 0,
         actions: [
-          IconButton(icon: Icon(Icons.shopping_cart), onPressed: () {}),
+          // Dùng Consumer để "lắng nghe" kho chứa. Mỗi khi kho có biến động,
+          // chỉ riêng cái icon giỏ hàng này được vẽ lại (rất tối ưu hiệu năng!)
+          Consumer<CartProvider>(
+            builder: (context, cart, child) {
+              return Stack(
+                alignment: Alignment.center,
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.shopping_cart, size: 28),
+                    onPressed: () {
+                      // Lát nữa mình sẽ làm lệnh chuyển sang màn hình Giỏ hàng ở đây
+                      print('Mở giỏ hàng');
+                    },
+                  ),
+                  // Chỉ vẽ cái chấm đỏ chứa số lượng NẾU trong giỏ có đồ (> 0)
+                  if (cart.itemCount > 0)
+                    Positioned(
+                      right: 8,
+                      top: 8,
+                      child: Container(
+                        padding: EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          '${cart.itemCount}',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+          SizedBox(width: 10), // Cách lề phải một chút cho đẹp
         ],
       ),
       body: FutureBuilder<List<Product>>(
         future: futureProducts,
         builder: (context, snapshot) {
-          // Trạng thái 1: Đang load data
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(child: CircularProgressIndicator());
-          }
-          // Trạng thái 2: Lỗi API
-          else if (snapshot.hasError) {
+          } else if (snapshot.hasError) {
             return Center(child: Text('Lỗi: ${snapshot.error}'));
-          }
-          // Trạng thái 3: Không có data
-          else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return Center(child: Text('Chưa có sản phẩm nào.'));
           }
 
-          // Trạng thái 4: Có data, render ra GridView
           return GridView.builder(
             padding: EdgeInsets.all(16),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2, // Hiển thị 2 cột
-              childAspectRatio: 0.75, // Tỷ lệ chiều rộng/cao của 1 item giày
+              crossAxisCount: 2,
+              childAspectRatio: 0.75,
               crossAxisSpacing: 16,
               mainAxisSpacing: 16,
             ),
             itemCount: snapshot.data!.length,
             itemBuilder: (context, index) {
               final product = snapshot.data![index];
-              return Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(15),
-                  boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 5)],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Ảnh giày
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(15),
-                        ),
-                        child: CachedNetworkImage(
-                          imageUrl: product.imageUrl,
-                          fit: BoxFit.cover,
-                          width: double.infinity,
-                          placeholder: (context, url) => Center(
-                            child: CircularProgressIndicator(strokeWidth: 2),
+
+              // 2. BỌC GESTURE DETECTOR ĐỂ BẮT SỰ KIỆN CLICK
+              return GestureDetector(
+                onTap: () {
+                  // Lệnh chuyển sang màn hình Chi tiết và truyền đôi giày sang
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          ProductDetailScreen(product: product),
+                    ),
+                  );
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(15),
+                    boxShadow: [
+                      BoxShadow(color: Colors.black12, blurRadius: 5),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Ảnh giày
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(15),
                           ),
-                          errorWidget: (context, url, error) =>
-                              Icon(Icons.broken_image),
+                          child: CachedNetworkImage(
+                            imageUrl: product.imageUrl,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            placeholder: (context, url) => Center(
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            errorWidget: (context, url, error) =>
+                                Icon(Icons.broken_image),
+                          ),
                         ),
                       ),
-                    ),
-                    // Thông tin giày
-                    Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            product.name,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                      // Thông tin giày
+                      Padding(
+                        padding: const EdgeInsets.all(12.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              product.name,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            '${product.price} đ', // Có thể format lại tiền tệ sau
-                            style: TextStyle(
-                              color: Colors.black54,
-                              fontWeight: FontWeight.bold,
+                            SizedBox(height: 4),
+                            Text(
+                              '${product.price} đ',
+                              style: TextStyle(
+                                color: Colors.black54,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               );
             },
