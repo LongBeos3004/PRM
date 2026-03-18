@@ -25,4 +25,25 @@ class ApiService {
       throw Exception('Lỗi kết nối: $e');
     }
   }
+
+  // Thêm hàm tạo đơn hàng
+  static Future<bool> createOrder(Map<String, dynamic> orderData) async {
+    try {
+      final response = await http.post(
+        Uri.parse(
+          '$baseUrl/orders',
+        ), // API route bên Node.js (bạn cần tạo route này sau)
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode(orderData),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return true;
+      }
+      return false;
+    } catch (e) {
+      print('Lỗi tạo đơn hàng: $e');
+      return false;
+    }
+  }
 }

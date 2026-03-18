@@ -72,4 +72,16 @@ class CartProvider with ChangeNotifier {
     // DÒNG QUAN TRỌNG NHẤT: Báo cho toàn bộ app biết là giỏ hàng vừa thay đổi để vẽ lại giao diện!
     notifyListeners();
   }
+
+  // Hàm Xóa một sản phẩm khỏi giỏ hàng
+  void removeItem(String productId) {
+    _items.remove(productId);
+    notifyListeners(); // Báo cho app vẽ lại giao diện
+  }
+
+  // Hàm dọn sạch giỏ hàng sau khi thanh toán
+  void clear() {
+    _items.clear();
+    notifyListeners();
+  }
 }
