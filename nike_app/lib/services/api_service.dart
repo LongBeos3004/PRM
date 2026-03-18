@@ -46,4 +46,20 @@ class ApiService {
       return false;
     }
   }
+
+  // Hàm lấy danh sách đơn hàng
+  static Future<List<dynamic>> getOrders() async {
+    try {
+      final response = await http.get(Uri.parse('$baseUrl/orders'));
+
+      if (response.statusCode == 200) {
+        // Trả về một danh sách (List) các đơn hàng dưới dạng Map
+        return json.decode(response.body);
+      }
+      return [];
+    } catch (e) {
+      print('Loi lay don hang: $e');
+      return [];
+    }
+  }
 }
