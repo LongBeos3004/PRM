@@ -1,7 +1,7 @@
 class Product {
   final String id;
   final String name;
-  final double price;
+  final int price;
   final String description;
   final String imageUrl;
   final List<int> sizes;
@@ -22,7 +22,7 @@ class Product {
     return Product(
       id: json['_id'], // MongoDB dùng _id
       name: json['name'],
-      price: json['price'].toDouble(),
+      price: json['price'].toInt(),
       description: json['description'],
       imageUrl: json['imageUrl'],
       sizes: List<int>.from(json['sizes']),
