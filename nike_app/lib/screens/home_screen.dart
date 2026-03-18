@@ -8,6 +8,7 @@ import '../services/api_service.dart';
 // 1. THÊM DÒNG IMPORT NÀY ĐỂ KẾT NỐI VỚI MÀN HÌNH CHI TIẾT
 import 'product_detail_screen.dart';
 import 'cart_screen.dart';
+import 'orders_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -32,6 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
           'Nike Store',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
+
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         elevation: 0,
@@ -80,6 +82,54 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           SizedBox(width: 10), // Cách lề phải một chút cho đẹp
         ],
+      ),
+
+      drawer: Drawer(
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            DrawerHeader(
+              decoration: BoxDecoration(color: Colors.black),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text(
+                    'Menu',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Chao mung ban den voi ung dung',
+                    style: TextStyle(color: Colors.white70, fontSize: 14),
+                  ),
+                ],
+              ),
+            ),
+            ListTile(
+              leading: Icon(Icons.home),
+              title: Text('Trang chu'),
+              onTap: () {
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.history),
+              title: Text('Lich su don hang'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => OrdersScreen()),
+                );
+              },
+            ),
+          ],
+        ),
       ),
       body: FutureBuilder<List<Product>>(
         future: futureProducts,
