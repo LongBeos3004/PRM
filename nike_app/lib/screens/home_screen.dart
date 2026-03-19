@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:nike_app/providers/auth_provider.dart';
 import 'package:provider/provider.dart';
 import '../providers/cart_provider.dart';
 import '../models/product.dart';
@@ -126,6 +127,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   context,
                   MaterialPageRoute(builder: (context) => OrdersScreen()),
                 );
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.exit_to_app, color: Colors.red),
+              title: Text('Dang xuat', style: TextStyle(color: Colors.red)),
+              onTap: () {
+                Navigator.pop(context); // Đóng drawer
+                Provider.of<AuthProvider>(context, listen: false).logout();
               },
             ),
           ],
