@@ -31,4 +31,20 @@ router.get('/', async (req, res) => {
     }
 });
 
+// 3. API: XÓA SẢN PHẨM (DELETE)
+router.delete('/:id', async (req, res) => {
+    try {
+        console.log("Đang yêu cầu xóa ID:", req.params.id);
+        const deletedProduct = await Product.findByIdAndDelete(req.params.id);
+        
+        if (!deletedProduct) {
+            return res.status(404).json({ message: "Không tìm thấy sản phẩm để xóa" });
+        }
+        
+        res.status(200).json({ message: "Xóa thành công!" });
+    } catch (err) {
+        console.error("Lỗi khi xóa:", err);
+        res.status(500).json({ message: "Lỗi server khi xóa", error: err });
+    }
+});
 module.exports = router;

@@ -9,6 +9,7 @@ const app = express();
 
 const Order = require('./models/Order');
 const User = require('./models/User');
+const Product = require('./models/Product');
 
 // Chìa khóa bí mật để tạo Token
 const JWT_SECRET = 'chuoibimatcuanikeapp';

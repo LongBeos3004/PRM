@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:nike_app/providers/auth_provider.dart';
+import 'package:nike_app/screens/admin_screen.dart';
 import 'package:provider/provider.dart';
 import '../providers/cart_provider.dart';
 import '../models/product.dart';
@@ -121,14 +122,40 @@ class _HomeScreenState extends State<HomeScreen> {
             ListTile(
               leading: Icon(Icons.history),
               title: Text('Lich su don hang'),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(
+              onTap: () async {
+                Navigator.pop(context); // Đóng drawer
+
+                // Chờ khi người dùng đóng trang Admin và quay lại
+                await Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => OrdersScreen()),
+                  MaterialPageRoute(builder: (context) => AdminScreen()),
                 );
+
+                // Khi quay lại đây, gọi setState để trang Home tự động chạy lại FutureBuilder
+                setState(() {});
               },
             ),
+            // Chỉ hiện Menu này nếu tài khoản là Admin
+            if (Provider.of<AuthProvider>(context).isAdmin)
+              ListTile(
+                leading: Icon(Icons.admin_panel_settings, color: Colors.blue),
+                title: Text(
+                  'Quan ly san pham',
+                  style: TextStyle(
+                    color: Colors.blue,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                  // Lát nữa mình tạo trang AdminScreen sau
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => AdminScreen()),
+                  );
+                },
+              ),
+            Divider(), // Dấu gạch ngang phân cách
             ListTile(
               leading: Icon(Icons.exit_to_app, color: Colors.red),
               title: Text('Dang xuat', style: TextStyle(color: Colors.red)),

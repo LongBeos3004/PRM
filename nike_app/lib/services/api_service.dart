@@ -9,20 +9,15 @@ class ApiService {
   // - Nếu cắm cáp điện thoại thật, dùng địa chỉ IPv4 của máy tính (VD: 192.168.1.x)
   static const String baseUrl = 'http://10.0.2.2:5000/api';
 
+  // Trong api_service.dart
   static Future<List<Product>> getProducts() async {
-    try {
-      final response = await http.get(Uri.parse('$baseUrl/products'));
-
-      if (response.statusCode == 200) {
-        // Dịch cục JSON thành List
-        List jsonResponse = json.decode(response.body);
-        // Map từng phần tử trong List thành object Product
-        return jsonResponse.map((item) => Product.fromJson(item)).toList();
-      } else {
-        throw Exception('Lỗi server: Không thể tải sản phẩm');
-      }
-    } catch (e) {
-      throw Exception('Lỗi kết nối: $e');
+    final response = await http.get(Uri.parse('$baseUrl/products'));
+    if (response.statusCode == 200) {
+      List<dynamic> body = json.decode(response.body);
+      // Chuyển đổi JSON mới nhất từ server thành danh sách Product
+      return body.map((item) => Product.fromJson(item)).toList();
+    } else {
+      throw "Khong the lay danh sach san pham";
     }
   }
 
