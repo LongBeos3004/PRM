@@ -10,7 +10,7 @@ import '../services/api_service.dart';
 // 1. THÊM DÒNG IMPORT NÀY ĐỂ KẾT NỐI VỚI MÀN HÌNH CHI TIẾT
 import 'product_detail_screen.dart';
 import 'cart_screen.dart';
-import 'orders_screen.dart';
+// import 'orders_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -146,13 +146,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                onTap: () {
+                onTap: () async {
                   Navigator.pop(context);
-                  // Lát nữa mình tạo trang AdminScreen sau
-                  Navigator.push(
+                  await Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => AdminScreen()),
                   );
+                  // Khi từ Admin quay lại, dòng này sẽ kích hoạt FutureBuilder ở Bước 1 chạy lại
+                  setState(() {});
                 },
               ),
             Divider(), // Dấu gạch ngang phân cách
@@ -168,7 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
       body: FutureBuilder<List<Product>>(
-        future: futureProducts,
+        future: ApiService.getProducts(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(child: CircularProgressIndicator());

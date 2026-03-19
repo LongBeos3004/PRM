@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../services/api_service.dart';
+import 'add_product_screen.dart';
 
 class AdminScreen extends StatefulWidget {
   @override
@@ -92,9 +93,17 @@ class _AdminScreenState extends State<AdminScreen> {
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.black,
         child: Icon(Icons.add, color: Colors.white),
-        onPressed: () {
-          // Lát nữa mình làm trang Thêm sản phẩm sau nhé
-          print('Bam nut them san pham');
+        onPressed: () async {
+          // Navigator.push trả về kết quả (true/false) khi quay lại
+          final isAdded = await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => AddProductScreen()),
+          );
+
+          // Nếu thêm thành công, gọi setState để danh sách tự động cập nhật
+          if (isAdded == true) {
+            setState(() {});
+          }
         },
       ),
     );
