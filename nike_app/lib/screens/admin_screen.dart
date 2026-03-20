@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:nike_app/models/product.dart';
 import '../services/api_service.dart';
 import 'add_product_screen.dart';
 
@@ -18,12 +19,12 @@ class _AdminScreenState extends State<AdminScreen> {
     if (response.statusCode == 200) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Da xoa san pham')));
-      setState(() {}); // Load lại trang để cập nhật danh sách
+      ).showSnackBar(SnackBar(content: Text('Đã xóa thành công!')));
+      setState(() {}); // Làm mới danh sách
     } else {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Loi khi xoa')));
+      ).showSnackBar(SnackBar(content: Text('Lỗi khi xóa sản phẩm')));
     }
   }
 
@@ -31,80 +32,100 @@ class _AdminScreenState extends State<AdminScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Quan ly kho hang'),
+        title: Text('Quản lý kho hàng'),
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
       ),
-      body: FutureBuilder<List<dynamic>>(
-        future: ApiService.getProducts(), // Tận dụng lại hàm lấy sản phẩm cũ
+      body: FutureBuilder<List<Product>>(
+        // Đổi dynamic thành Product
+        future: ApiService.getProducts(),
         builder: (context, snapshot) {
-          if (!snapshot.hasData)
+          if (snapshot.connectionState == ConnectionState.waiting)
             return Center(child: CircularProgressIndicator());
+
+          if (!snapshot.hasData || snapshot.data!.isEmpty)
+            return Center(child: Text('Kho hàng đang trống'));
 
           final products = snapshot.data!;
           return ListView.builder(
+            itemCount: products.length,
             itemBuilder: (ctx, i) {
-              final product = products[i]; // Lấy ra đối tượng sản phẩm thứ i
+              final product = products[i];
               return ListTile(
-                leading: Image.network(
-                  product.imageUrl, // Dùng dấu chấm
-                  width: 50,
-                  errorBuilder: (c, e, s) => Icon(Icons.image),
+                leading: ClipRRect(
+                  borderRadius: BorderRadius.circular(5),
+                  child: Image.network(
+                    product.imageUrl,
+                    width: 50,
+                    height: 50,
+                    fit: BoxFit.cover,
+                    errorBuilder: (c, e, s) => Icon(Icons.image),
+                  ),
                 ),
-                title: Text(product.name), // Dùng dấu chấm
-                subtitle: Text('${product.price} VND'), // Dùng dấu chấm
-                trailing: IconButton(
-                  icon: Icon(Icons.delete, color: Colors.red),
-                  onPressed: () {
-                    showDialog(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: Text('Xac nhan'),
-                        content: Text(
-                          'Ban co chac chan muon xoa san pham nay?',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx),
-                            child: Text('Huy'),
+                title: Text(
+                  product.name,
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text('${product.price} VND'),
+                trailing: Row(
+                  // Thêm nút Sửa bên cạnh nút Xóa
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: Icon(Icons.edit, color: Colors.blue),
+                      onPressed: () async {
+                        // Truyền product sang để Sửa
+                        final result = await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                AddProductScreen(product: product),
                           ),
-                          TextButton(
-                            onPressed: () {
-                              Navigator.pop(ctx);
-                              // Lưu ý: Kiểm tra xem trong class Product bạn đặt tên biến là id hay _id nhé
-                              _deleteProduct(product.id);
-                            },
-                            child: Text(
-                              'Xoa',
-                              style: TextStyle(color: Colors.red),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                        );
+                        if (result == true) setState(() {});
+                      },
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.delete, color: Colors.red),
+                      onPressed: () => _showDeleteConfirm(product.id),
+                    ),
+                  ],
                 ),
               );
             },
           );
         },
       ),
-      // Nút tròn để thêm sản phẩm mới
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.black,
         child: Icon(Icons.add, color: Colors.white),
         onPressed: () async {
-          // Navigator.push trả về kết quả (true/false) khi quay lại
           final isAdded = await Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => AddProductScreen()),
           );
-
-          // Nếu thêm thành công, gọi setState để danh sách tự động cập nhật
-          if (isAdded == true) {
-            setState(() {});
-          }
+          if (isAdded == true) setState(() {});
         },
+      ),
+    );
+  }
+
+  void _showDeleteConfirm(String id) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Xác nhận'),
+        content: Text('Bạn có chắc chắn muốn xóa sản phẩm này?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Hủy')),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              _deleteProduct(id);
+            },
+            child: Text('Xóa', style: TextStyle(color: Colors.red)),
+          ),
+        ],
       ),
     );
   }

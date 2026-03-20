@@ -47,4 +47,22 @@ router.delete('/:id', async (req, res) => {
         res.status(500).json({ message: "Lỗi server khi xóa", error: err });
     }
 });
+
+// 4. API: CẬP NHẬT SẢN PHẨM (PUT)
+router.put('/:id', async (req, res) => {
+    try {
+        const updatedProduct = await Product.findByIdAndUpdate(
+            req.params.id, 
+            req.body, 
+            { new: true } // Trả về dữ liệu mới sau khi sửa
+        );
+        if (!updatedProduct) {
+            return res.status(404).json({ message: "Không tìm thấy sản phẩm" });
+        }
+        res.status(200).json(updatedProduct);
+    } catch (err) {
+        res.status(500).json({ message: "Lỗi khi cập nhật", error: err });
+    }
+});
+
 module.exports = router;
