@@ -9,7 +9,7 @@ class OrderAdminScreen extends StatefulWidget {
 }
 
 class _OrderAdminScreenState extends State<OrderAdminScreen> {
-  // 1. Hàm lấy đơn hàng từ Server
+  // 1. Lấy danh sách đơn hàng
   Future<List<dynamic>> _fetchOrders() async {
     try {
       final response = await http.get(
@@ -18,14 +18,39 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
       if (response.statusCode == 200) {
         return json.decode(response.body);
       } else {
-        throw Exception('Không thể tải dữ liệu từ server');
+        throw Exception('Không thể tải dữ liệu');
       }
     } catch (e) {
       throw Exception('Lỗi kết nối: $e');
     }
   }
 
-  // 2. Hàm xóa đơn hàng
+  // 2. Cập nhật trạng thái đơn hàng (Kết nối với API mới update)
+  Future<void> _updateStatus(String id, String newStatus) async {
+    try {
+      final response = await http.put(
+        Uri.parse('${ApiService.baseUrl}/orders/$id/status'),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode({'status': newStatus}),
+      );
+
+      if (response.statusCode == 200) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Đã cập nhật trạng thái: $newStatus'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        setState(() {}); // Load lại giao diện
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Lỗi: $e')));
+    }
+  }
+
+  // 3. Xóa đơn hàng
   Future<void> _deleteOrder(String id) async {
     final response = await http.delete(
       Uri.parse('${ApiService.baseUrl}/orders/$id'),
@@ -34,30 +59,23 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Đã xóa đơn hàng!')));
-      setState(() {}); // Load lại danh sách
-    } else {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Lỗi khi xóa đơn hàng')));
+      setState(() {});
     }
   }
 
-  //3. hàm câp nhat trang thai
-  Future<void> _updateStatus(String id, String newStatus) async {
-    try {
-      final response = await http.put(
-        Uri.parse('${ApiService.baseUrl}/orders/$id/status'),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({'status': newStatus}),
-      );
-      if (response.statusCode == 200) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Đã chuyển thành: $newStatus')));
-        setState(() {}); // Làm mới danh sách
-      }
-    } catch (e) {
-      print("Lỗi update: $e");
+  // Hàm trả về màu sắc tương ứng với trạng thái
+  Color _getStatusColor(String status) {
+    switch (status) {
+      case 'Pending':
+        return Colors.orange;
+      case 'Shipping':
+        return Colors.blue;
+      case 'Delivered':
+        return Colors.green;
+      case 'Cancelled':
+        return Colors.red;
+      default:
+        return Colors.grey;
     }
   }
 
@@ -92,6 +110,8 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
             itemCount: orders.length,
             itemBuilder: (ctx, i) {
               final order = orders[i];
+              String currentStatus = order['status'] ?? 'Pending';
+
               return Card(
                 elevation: 3,
                 margin: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -100,18 +120,22 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
                 ),
                 child: ExpansionTile(
                   leading: CircleAvatar(
-                    backgroundColor: Colors.black,
-                    child: Icon(Icons.person, color: Colors.white, size: 20),
+                    backgroundColor: _getStatusColor(currentStatus),
+                    child: Icon(
+                      Icons.shopping_bag,
+                      color: Colors.white,
+                      size: 20,
+                    ),
                   ),
                   title: Text(
-                    order['customerName'] ?? 'Khách vãng lai',
+                    order['customerName'] ?? 'Khách lẻ',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: Text(
-                    'Tổng: ${order['totalAmount']} VND',
+                    '${order['totalAmount']} VND - $currentStatus',
                     style: TextStyle(
-                      color: Colors.green,
-                      fontWeight: FontWeight.w600,
+                      color: _getStatusColor(currentStatus),
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                   children: [
@@ -125,24 +149,20 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
                             Icons.location_on,
                             'Địa chỉ: ${order['address']}',
                           ),
-                          Divider(height: 30),
+                          Divider(),
+
+                          // --- DROPDOWN CẬP NHẬT TRẠNG THÁI ---
                           Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                "Trạng thái: ",
+                                "Đổi trạng thái:",
                                 style: TextStyle(fontWeight: FontWeight.bold),
                               ),
-                              SizedBox(width: 10),
                               DropdownButton<String>(
-                                value:
-                                    [
-                                      'Pending',
-                                      'Shipping',
-                                      'Delivered',
-                                      'Cancelled',
-                                    ].contains(order['status'])
-                                    ? order['status']
-                                    : 'Pending',
+                                value: currentStatus,
+                                underline: Container(),
+                                icon: Icon(Icons.edit, size: 18),
                                 items:
                                     [
                                       'Pending',
@@ -155,73 +175,60 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
                                         child: Text(
                                           val,
                                           style: TextStyle(
-                                            color: val == 'Delivered'
-                                                ? Colors.green
-                                                : (val == 'Cancelled'
-                                                      ? Colors.red
-                                                      : Colors.blue),
+                                            color: _getStatusColor(val),
+                                            fontWeight: FontWeight.bold,
                                           ),
                                         ),
                                       );
                                     }).toList(),
-                                onChanged: (newVal) =>
-                                    _updateStatus(order['_id'], newVal!),
+                                onChanged: (newVal) {
+                                  if (newVal != null &&
+                                      newVal != currentStatus) {
+                                    _updateStatus(order['_id'], newVal);
+                                  }
+                                },
                               ),
                             ],
                           ),
-                          Divider(height: 30),
+                          Divider(),
+
                           Text(
-                            'CHI TIẾT SẢN PHẨM:',
+                            'SẢN PHẨM ĐÃ ĐẶT:',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              fontSize: 13,
                               color: Colors.grey[700],
                             ),
                           ),
-                          SizedBox(height: 10),
-
-                          // --- ĐOẠN SỬA LỖI STRING INDEX TẠI ĐÂY ---
+                          SizedBox(height: 8),
                           ...(order['items'] as List).map((item) {
-                            final productData = item['productId'];
-                            String productName = 'Sản phẩm đã bị xóa';
-
-                            // Kiểm tra xem productId là Map hay String để tránh lỗi crash
-                            if (productData != null) {
-                              if (productData is Map) {
-                                productName =
-                                    productData['name'] ?? 'Không rõ tên';
-                              } else {
-                                productName =
-                                    'Mã SP: $productData'; // Nếu là String ID
-                              }
-                            }
-
-                            return ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              dense: true,
-                              title: Text(
-                                productName,
-                                style: TextStyle(fontWeight: FontWeight.w500),
-                              ),
-                              trailing: Text(
-                                'x${item['quantity']} - ${item['price']} VND',
+                            final product = item['productId'];
+                            String pName = product is Map
+                                ? (product['name'] ?? 'Sản phẩm')
+                                : 'Mã: $product';
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(pName),
+                                  Text(
+                                    'x${item['quantity']} - ${item['price']}đ',
+                                  ),
+                                ],
                               ),
                             );
                           }).toList(),
 
-                          Divider(),
+                          SizedBox(height: 10),
                           Align(
                             alignment: Alignment.centerRight,
-                            child: TextButton.icon(
-                              onPressed: () => _confirmDelete(order['_id']),
+                            child: IconButton(
                               icon: Icon(
-                                Icons.delete_outline,
-                                color: Colors.red,
+                                Icons.delete_forever,
+                                color: Colors.red[300],
                               ),
-                              label: Text(
-                                'Xóa đơn',
-                                style: TextStyle(color: Colors.red),
-                              ),
+                              onPressed: () => _confirmDelete(order['_id']),
                             ),
                           ),
                         ],
@@ -237,7 +244,6 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
     );
   }
 
-  // Widget hiển thị dòng thông tin phụ
   Widget _buildInfoRow(IconData icon, String text) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -245,28 +251,26 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
         children: [
           Icon(icon, size: 16, color: Colors.grey),
           SizedBox(width: 8),
-          Text(text, style: TextStyle(fontSize: 14)),
+          Text(text),
         ],
       ),
     );
   }
 
-  // Popup xác nhận xóa
   void _confirmDelete(String id) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('Xác nhận xóa?'),
-        content: Text('Hành động này không thể hoàn tác.'),
+        content: Text('Đơn hàng này sẽ bị xóa vĩnh viễn.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Hủy')),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+          TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               _deleteOrder(id);
             },
-            child: Text('Xóa', style: TextStyle(color: Colors.white)),
+            child: Text('Xóa', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
