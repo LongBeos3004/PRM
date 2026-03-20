@@ -57,4 +57,19 @@ class ApiService {
       return [];
     }
   }
+
+  // Lấy đơn hàng của RIÊNG user đang đăng nhập
+  static Future<List<dynamic>> getOrdersByUser(String userId) async {
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/orders/user/$userId'),
+      );
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      }
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
 }

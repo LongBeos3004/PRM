@@ -7,16 +7,19 @@ class AuthProvider with ChangeNotifier {
   String? _token;
   String? _username;
   String? _role;
+  String? _userId; // Mới
+  String? _phone; // Mới
+  String? _email; // Mới
 
   bool get isAuth => _token != null;
   String? get token => _token;
   String? get username => _username;
+  String? get userId => _userId; // Getter mới
+  String? get userPhone => _phone; // Getter mới
   bool get isAdmin => _role == 'admin';
 
   final String baseUrl = 'http://10.0.2.2:5000/api';
 
-  // --- HÀM QUAN TRỌNG NHẤT: TỰ ĐỘNG ĐĂNG NHẬP ---
-  // Gọi hàm này ngay khi App vừa khởi động để kiểm tra bộ nhớ máy
   Future<void> tryAutoLogin() async {
     final prefs = await SharedPreferences.getInstance();
     if (!prefs.containsKey('token')) return;
@@ -24,11 +27,13 @@ class AuthProvider with ChangeNotifier {
     _token = prefs.getString('token');
     _username = prefs.getString('username');
     _role = prefs.getString('role');
+    _userId = prefs.getString('userId'); // Load lại
+    _phone = prefs.getString('phone'); // Load lại
+    _email = prefs.getString('email'); // Load lại
 
-    notifyListeners(); // Cập nhật để vào thẳng HomeScreen hoặc AdminDashboard
+    notifyListeners();
   }
 
-  // 1. Hàm Đăng nhập
   Future<bool> login(String username, String password) async {
     try {
       final response = await http.post(
@@ -41,45 +46,61 @@ class AuthProvider with ChangeNotifier {
         final data = json.decode(response.body);
         _token = data['token'];
         _username = data['username'];
-        _role = data['role'] ?? 'user'; // Mặc định là user nếu server thiếu
+        _role = data['role'] ?? 'user';
+        _userId = data['userId']; // Lưu ID từ backend
+        _phone = data['phone']; // Lưu Phone
+        _email = data['email']; // Lưu Email
 
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('token', _token!);
         await prefs.setString('username', _username!);
         await prefs.setString('role', _role!);
+        await prefs.setString('userId', _userId!);
+        await prefs.setString('phone', _phone!);
+        await prefs.setString('email', _email!);
 
         notifyListeners();
         return true;
       }
       return false;
     } catch (e) {
-      print('Lỗi đăng nhập: $e');
       return false;
     }
   }
 
-  // 2. Hàm Đăng ký (Giữ nguyên logic của bạn)
-  Future<bool> register(String username, String password) async {
+  // Sửa hàm Register để gửi thêm Phone và Email
+  Future<bool> register(
+    String username,
+    String password,
+    String email,
+    String phone,
+  ) async {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/register'),
         headers: {'Content-Type': 'application/json'},
-        body: json.encode({'username': username, 'password': password}),
+        body: json.encode({
+          'username': username,
+          'password': password,
+          'email': email,
+          'phone': phone,
+        }),
       );
       return response.statusCode == 201;
     } catch (e) {
-      print('Lỗi đăng ký: $e');
       return false;
     }
   }
 
-  // 3. Hàm Đăng xuất
   Future<void> logout() async {
     _token = null;
     _username = null;
     _role = null;
+    _userId = null;
+    _phone = null;
+    _email = null;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.clear(); // Xóa sạch bộ nhớ
+    await prefs.clear();
     notifyListeners();
   }
 }
