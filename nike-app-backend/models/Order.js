@@ -12,6 +12,11 @@ const orderSchema = new mongoose.Schema({
       price: { type: Number, required: true }
     }
   ],
+  status: {
+    type: String,
+    enum: ['Pending', 'Shipping', 'Delivered', 'Cancelled'],
+    default: 'Pending'
+  },
   createdAt: { type: Date, default: Date.now }
 });
 
