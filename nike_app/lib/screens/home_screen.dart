@@ -10,7 +10,7 @@ import '../services/api_service.dart';
 // 1. THÊM DÒNG IMPORT NÀY ĐỂ KẾT NỐI VỚI MÀN HÌNH CHI TIẾT
 import 'product_detail_screen.dart';
 import 'cart_screen.dart';
-// import 'orders_screen.dart';
+import 'orders_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -128,7 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 // Chờ khi người dùng đóng trang Admin và quay lại
                 await Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AdminScreen()),
+                  MaterialPageRoute(builder: (context) => OrdersScreen()),
                 );
 
                 // Khi quay lại đây, gọi setState để trang Home tự động chạy lại FutureBuilder
