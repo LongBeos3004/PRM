@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart'; // 1. Nhớ import provider
-import '../providers/auth_provider.dart'; // 2. Nhớ import auth_provider
+import 'package:provider/provider.dart';
+import '../providers/auth_provider.dart';
 import 'admin_screen.dart';
 import 'order_admin_screen.dart';
 
 class AdminDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    // Lấy instance của AuthProvider để dùng hàm logout
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
     return Scaffold(
@@ -21,52 +20,90 @@ class AdminDashboard extends StatelessWidget {
         foregroundColor: Colors.white,
         centerTitle: true,
         elevation: 0,
-        // --- THÊM NÚT ĐĂNG XUẤT TẠI ĐÂY ---
         actions: [
           IconButton(
             icon: Icon(Icons.logout),
-            onPressed: () {
-              _showLogoutDialog(context, authProvider);
-            },
+            onPressed: () => _showLogoutDialog(context, authProvider),
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Chào CEO,",
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
+      body: SingleChildScrollView(
+        // Thêm để không bị lỗi tràn màn hình
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Chào CEO,",
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
+                      Text("Hôm nay kinh doanh thế nào rồi?"),
+                    ],
+                  ),
+                  CircleAvatar(
+                    backgroundColor: Colors.black,
+                    child: Text(
+                      authProvider.username?[0].toUpperCase() ?? "A",
+                      style: TextStyle(color: Colors.white),
                     ),
-                    Text("Hôm nay bạn muốn kiểm tra gì nào?"),
+                  ),
+                ],
+              ),
+              SizedBox(height: 25),
+
+              // --- PHẦN THẺ THỐNG KÊ (STAT CARDS) ---
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _buildStatCard(
+                      "DOANH THU",
+                      "15.5M",
+                      Icons.monetization_on,
+                      Colors.green,
+                    ),
+                    SizedBox(width: 12),
+                    _buildStatCard(
+                      "ĐƠN HÀNG",
+                      "24",
+                      Icons.shopping_cart,
+                      Colors.orange,
+                    ),
+                    SizedBox(width: 12),
+                    _buildStatCard(
+                      "SẢN PHẨM",
+                      "128",
+                      Icons.inventory,
+                      Colors.blue,
+                    ),
                   ],
                 ),
-                // Hiển thị tên Admin cho chuyên nghiệp
-                CircleAvatar(
-                  backgroundColor: Colors.black,
-                  child: Text(
-                    authProvider.username?[0].toUpperCase() ?? "A",
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 30),
+              ),
 
-            // ... Phần GridView giữ nguyên như cũ ...
-            Expanded(
-              child: GridView.count(
+              SizedBox(height: 30),
+              Text(
+                "QUẢN LÝ HỆ THỐNG",
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.grey[600],
+                ),
+              ),
+              SizedBox(height: 15),
+
+              // GridView dùng nội dung cố định nên để trong Container có chiều cao hoặc dùng shrinkWrap
+              GridView.count(
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
                 crossAxisCount: 2,
                 crossAxisSpacing: 15,
                 mainAxisSpacing: 15,
@@ -101,29 +138,63 @@ class AdminDashboard extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  // Hàm hiển thị hộp thoại xác nhận đăng xuất
+  // Widget Thẻ thống kê
+  Widget _buildStatCard(
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
+    return Container(
+      width: 140,
+      padding: EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 5)],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 28),
+          SizedBox(height: 10),
+          Text(
+            title,
+            style: TextStyle(
+              color: Colors.grey,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showLogoutDialog(BuildContext context, AuthProvider auth) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('Đăng xuất?'),
-        content: Text('Bạn có chắc chắn muốn rời khỏi hệ thống quản trị?'),
+        content: Text('Bạn có chắc muốn rời khỏi bảng điều khiển?'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Hủy')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
             onPressed: () {
               Navigator.pop(ctx);
-              auth.logout(); // Gọi hàm logout trong AuthProvider
-              // Vì main.dart đang dùng Consumer<AuthProvider>,
-              // khi logout() chạy, App sẽ tự động nhảy về LoginScreen
+              auth.logout();
             },
             child: Text('Đăng xuất', style: TextStyle(color: Colors.white)),
           ),
@@ -132,7 +203,6 @@ class AdminDashboard extends StatelessWidget {
     );
   }
 
-  // ... Widget _buildMenuCard giữ nguyên ...
   Widget _buildMenuCard(
     BuildContext context, {
     required String title,
@@ -168,11 +238,11 @@ class AdminDashboard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 50, color: color),
+            Icon(icon, size: 45, color: color),
             SizedBox(height: 10),
             Text(
               title,
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
             ),
           ],
         ),
