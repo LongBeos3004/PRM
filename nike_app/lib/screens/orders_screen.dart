@@ -12,8 +12,23 @@ class _OrdersScreenState extends State<OrdersScreen> {
   @override
   void initState() {
     super.initState();
-    // Gọi API khi vừa vào màn hình
     futureOrders = ApiService.getOrders();
+  }
+
+  // Hàm bổ trợ để lấy màu sắc theo trạng thái
+  Color _getStatusColor(String status) {
+    switch (status) {
+      case 'Pending':
+        return Colors.orange;
+      case 'Shipping':
+        return Colors.blue;
+      case 'Delivered':
+        return Colors.green;
+      case 'Cancelled':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
   }
 
   @override
@@ -22,7 +37,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
       backgroundColor: Colors.grey[100],
       appBar: AppBar(
         title: Text(
-          'Lich su don hang',
+          'Lịch sử đơn hàng',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
@@ -33,11 +48,13 @@ class _OrdersScreenState extends State<OrdersScreen> {
         future: futureOrders,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
+            return Center(
+              child: CircularProgressIndicator(color: Colors.black),
+            );
           } else if (snapshot.hasError) {
-            return Center(child: Text('Da xay ra loi khi tai du lieu.'));
+            return Center(child: Text('Đã xảy ra lỗi khi tải dữ liệu.'));
           } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return Center(child: Text('Ban chua co don hang nao.'));
+            return Center(child: Text('Bạn chưa có đơn hàng nào.'));
           }
 
           final orders = snapshot.data!;
@@ -47,13 +64,16 @@ class _OrdersScreenState extends State<OrdersScreen> {
             itemCount: orders.length,
             itemBuilder: (context, index) {
               final order = orders[index];
-              // Format lại chuỗi thời gian cho dễ nhìn
               final date = DateTime.parse(order['createdAt']).toLocal();
               final formattedDate =
                   '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute}';
 
+              // Lấy trạng thái từ database (mặc định là Pending nếu chưa có)
+              String status = order['status'] ?? 'Pending';
+
               return Card(
                 margin: EdgeInsets.only(bottom: 16),
+                elevation: 2,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(15),
                 ),
@@ -66,7 +86,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'Ma don: ${order['_id'].toString().substring(0, 8)}...',
+                            'Mã đơn: ${order['_id'].toString().substring(order['_id'].length - 6).toUpperCase()}',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: Colors.black54,
@@ -79,20 +99,49 @@ class _OrdersScreenState extends State<OrdersScreen> {
                         ],
                       ),
                       Divider(height: 24),
-                      Text('Nguoi nhan: ${order['customerName']}'),
-                      Text('SDT: ${order['phone']}'),
-                      Text('Dia chi: ${order['address']}'),
-                      SizedBox(height: 12),
+                      Text(
+                        'Người nhận: ${order['customerName']}',
+                        style: TextStyle(fontWeight: FontWeight.w500),
+                      ),
+                      Text('SĐT: ${order['phone']}'),
+                      Text('Địa chỉ: ${order['address']}'),
+                      SizedBox(height: 8),
+
+                      // Hiển thị trạng thái đơn hàng
+                      Row(
+                        children: [
+                          Text('Trạng thái: '),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _getStatusColor(status).withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            child: Text(
+                              status,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: _getStatusColor(status),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      Divider(height: 24),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('So san pham: ${order['items'].length}'),
+                          Text('Số sản phẩm: ${order['items'].length}'),
                           Text(
-                            'Tong: ${order['totalAmount']} đ',
+                            'Tổng: ${order['totalAmount']} đ',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
-                              color: Colors.blue[700],
+                              color: Colors.blue[800],
                             ),
                           ),
                         ],

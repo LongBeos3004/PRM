@@ -24,6 +24,8 @@ app.get('/api/orders', orderCtrl.getAllOrders);
 app.put('/api/orders/:id/status', orderCtrl.updateOrderStatus); // Route cập nhật trạng thái
 app.delete('/api/orders/:id', orderCtrl.deleteOrder);           // Route xóa đơn hàng
 
+// User Routes
+app.get('/api/orders/user/:phone', orderCtrl.getOrdersByPhone); // Route trà cứu đơn hàng bằng Số điện thoại
 // Kết nối MongoDB
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log('✅ Kết nối MongoDB thành công!'))

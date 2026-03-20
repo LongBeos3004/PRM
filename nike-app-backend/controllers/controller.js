@@ -84,3 +84,16 @@ exports.deleteOrder = async (req, res) => {
         res.status(500).json({ message: 'Lỗi khi xóa đơn hàng' });
     }
 };
+
+// API: Tra cứu đơn hàng cho khách hàng bằng Số điện thoại
+exports.getOrdersByPhone = async (req, res) => {
+    try {
+        const { phone } = req.params;
+        const orders = await Order.find({ phone: phone })
+                                  .populate('items.productId')
+                                  .sort({ createdAt: -1 });
+        res.status(200).json(orders);
+    } catch (error) {
+        res.status(500).json({ message: 'Lỗi khi tra cứu đơn hàng' });
+    }
+};
