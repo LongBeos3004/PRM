@@ -24,4 +24,19 @@ router.delete('/:id', async (req, res) => {
     }
 });
 
+// Cập nhật trạng thái đơn hàng
+router.put('/:id/status', async (req, res) => {
+    try {
+        const { status } = req.body; // Các giá trị: 'Pending', 'Shipping', 'Delivered', 'Cancelled'
+        const updatedOrder = await Order.findByIdAndUpdate(
+            req.params.id, 
+            { status: status }, 
+            { new: true }
+        );
+        res.json(updatedOrder);
+    } catch (err) {
+        res.status(400).json({ message: "Không thể cập nhật trạng thái" });
+    }
+});
+
 module.exports = router;

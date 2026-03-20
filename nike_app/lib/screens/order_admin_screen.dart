@@ -42,6 +42,25 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
     }
   }
 
+  //3. hàm câp nhat trang thai
+  Future<void> _updateStatus(String id, String newStatus) async {
+    try {
+      final response = await http.put(
+        Uri.parse('${ApiService.baseUrl}/orders/$id/status'),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode({'status': newStatus}),
+      );
+      if (response.statusCode == 200) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Đã chuyển thành: $newStatus')));
+        setState(() {}); // Làm mới danh sách
+      }
+    } catch (e) {
+      print("Lỗi update: $e");
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -105,6 +124,50 @@ class _OrderAdminScreenState extends State<OrderAdminScreen> {
                           _buildInfoRow(
                             Icons.location_on,
                             'Địa chỉ: ${order['address']}',
+                          ),
+                          Divider(height: 30),
+                          Row(
+                            children: [
+                              Text(
+                                "Trạng thái: ",
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                              SizedBox(width: 10),
+                              DropdownButton<String>(
+                                value:
+                                    [
+                                      'Pending',
+                                      'Shipping',
+                                      'Delivered',
+                                      'Cancelled',
+                                    ].contains(order['status'])
+                                    ? order['status']
+                                    : 'Pending',
+                                items:
+                                    [
+                                      'Pending',
+                                      'Shipping',
+                                      'Delivered',
+                                      'Cancelled',
+                                    ].map((String val) {
+                                      return DropdownMenuItem(
+                                        value: val,
+                                        child: Text(
+                                          val,
+                                          style: TextStyle(
+                                            color: val == 'Delivered'
+                                                ? Colors.green
+                                                : (val == 'Cancelled'
+                                                      ? Colors.red
+                                                      : Colors.blue),
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                onChanged: (newVal) =>
+                                    _updateStatus(order['_id'], newVal!),
+                              ),
+                            ],
                           ),
                           Divider(height: 30),
                           Text(
