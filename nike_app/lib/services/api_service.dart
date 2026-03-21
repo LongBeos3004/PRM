@@ -72,4 +72,23 @@ class ApiService {
       return [];
     }
   }
+
+  static Future<bool> updateProfile(
+    String userId,
+    Map<String, dynamic> updateData,
+  ) async {
+    try {
+      final response = await http.put(
+        Uri.parse(
+          '$baseUrl/users/$userId',
+        ), // Bạn cần tạo route PUT /api/users/:id bên Node.js
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode(updateData),
+      );
+      return response.statusCode == 200;
+    } catch (e) {
+      print('Lỗi cập nhật profile: $e');
+      return false;
+    }
+  }
 }

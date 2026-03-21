@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:nike_app/services/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthProvider with ChangeNotifier {
@@ -102,5 +103,26 @@ class AuthProvider with ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     notifyListeners();
+  }
+
+  // Thêm vào trong class AuthProvider
+  Future<bool> updateUserInfo(String newEmail, String newPhone) async {
+    final success = await ApiService.updateProfile(_userId!, {
+      'email': newEmail,
+      'phone': newPhone,
+    });
+
+    if (success) {
+      _email = newEmail;
+      _phone = newPhone;
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('email', newEmail);
+      await prefs.setString('phone', newPhone);
+
+      notifyListeners();
+      return true;
+    }
+    return false;
   }
 }

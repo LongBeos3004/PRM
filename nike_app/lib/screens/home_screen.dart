@@ -11,6 +11,7 @@ import '../services/api_service.dart';
 import 'product_detail_screen.dart';
 import 'cart_screen.dart';
 import 'orders_screen.dart';
+import 'profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -117,6 +118,17 @@ class _HomeScreenState extends State<HomeScreen> {
               title: Text('Trang chu'),
               onTap: () {
                 Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.person_outline),
+              title: Text('Hồ sơ cá nhân'),
+              onTap: () {
+                Navigator.pop(context); // Đóng drawer
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => ProfileScreen()),
+                );
               },
             ),
             ListTile(
