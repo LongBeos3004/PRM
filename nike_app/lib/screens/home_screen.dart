@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../providers/cart_provider.dart';
 import '../models/product.dart';
 import '../services/api_service.dart';
+import 'package:intl/intl.dart';
 
 import 'product_detail_screen.dart';
 import 'cart_screen.dart';
@@ -423,7 +424,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                   SizedBox(height: 6),
                                   Text(
-                                    '${product.price} đ',
+                                    NumberFormat.currency(
+                                      locale: 'vi_VN',
+                                      symbol: 'đ',
+                                    ).format(product.price),
                                     style: TextStyle(
                                       color: Colors.black,
                                       fontWeight: FontWeight.w900,
