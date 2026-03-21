@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nike_app/services/api_service.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import 'admin_screen.dart';
@@ -61,33 +62,68 @@ class AdminDashboard extends StatelessWidget {
               ),
               SizedBox(height: 25),
 
-              // --- PHẦN THẺ THỐNG KÊ (STAT CARDS) ---
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _buildStatCard(
-                      "DOANH THU",
-                      "15.5M",
-                      Icons.monetization_on,
-                      Colors.green,
+              // --- PHẦN THẺ THỐNG KÊ (CẬP NHẬT TỰ ĐỘNG) ---
+              FutureBuilder(
+                // Gọi cùng lúc 2 API để lấy danh sách Đơn hàng và Sản phẩm
+                future: Future.wait([
+                  ApiService.getOrders(), // Kết quả nằm ở vị trí thứ 0
+                  ApiService.getProducts(), // Kết quả nằm ở vị trí thứ 1
+                ]),
+                builder: (context, AsyncSnapshot<List<dynamic>> snapshot) {
+                  // Đang tải dữ liệu thì hiện vòng xoay nhỏ
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 20.0),
+                      child: Center(
+                        child: CircularProgressIndicator(color: Colors.black),
+                      ),
+                    );
+                  }
+
+                  // Nếu có lỗi mạng hoặc lỗi API
+                  if (snapshot.hasError) {
+                    return Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Text(
+                        'Lỗi tải dữ liệu: ${snapshot.error}',
+                        style: TextStyle(color: Colors.red),
+                      ),
+                    );
+                  }
+
+                  // Khởi tạo biến đếm
+                  int ordersCount = 0;
+                  int productsCount = 0;
+
+                  // Nếu có dữ liệu trả về, lấy độ dài (length) của danh sách
+                  if (snapshot.hasData) {
+                    ordersCount =
+                        (snapshot.data![0] as List).length; // Đếm số đơn hàng
+                    productsCount =
+                        (snapshot.data![1] as List).length; // Đếm số sản phẩm
+                  }
+
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _buildStatCard(
+                          "ĐƠN HÀNG",
+                          "$ordersCount", // Truyền biến số lượng vào đây
+                          Icons.shopping_cart,
+                          Colors.orange,
+                        ),
+                        SizedBox(width: 12),
+                        _buildStatCard(
+                          "SẢN PHẨM",
+                          "$productsCount", // Truyền biến số lượng vào đây
+                          Icons.inventory,
+                          Colors.blue,
+                        ),
+                      ],
                     ),
-                    SizedBox(width: 12),
-                    _buildStatCard(
-                      "ĐƠN HÀNG",
-                      "24",
-                      Icons.shopping_cart,
-                      Colors.orange,
-                    ),
-                    SizedBox(width: 12),
-                    _buildStatCard(
-                      "SẢN PHẨM",
-                      "128",
-                      Icons.inventory,
-                      Colors.blue,
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
 
               SizedBox(height: 30),
