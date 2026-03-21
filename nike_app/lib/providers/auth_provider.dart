@@ -17,6 +17,7 @@ class AuthProvider with ChangeNotifier {
   String? get username => _username;
   String? get userId => _userId; // Getter mới
   String? get userPhone => _phone; // Getter mới
+  String? get userEmail => _email;
   bool get isAdmin => _role == 'admin';
 
   final String baseUrl = 'http://10.0.2.2:5000/api';

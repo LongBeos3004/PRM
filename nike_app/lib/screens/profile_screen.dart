@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
-import 'orders_screen.dart'; // Để chuyển hướng xem lịch sử đơn hàng
 
 class ProfileScreen extends StatelessWidget {
   @override
@@ -11,8 +10,12 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.grey[100],
       appBar: AppBar(
-        title: Text('Hồ sơ cá nhân', style: TextStyle(color: Colors.black)),
+        title: Text(
+          'Hồ sơ cá nhân',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
         elevation: 0,
         centerTitle: true,
       ),
@@ -30,7 +33,9 @@ class ProfileScreen extends StatelessWidget {
                     radius: 50,
                     backgroundColor: Colors.black,
                     child: Text(
-                      auth.username![0].toUpperCase(),
+                      auth.username != null
+                          ? auth.username![0].toUpperCase()
+                          : "?",
                       style: TextStyle(fontSize: 40, color: Colors.white),
                     ),
                   ),
@@ -48,52 +53,41 @@ class ProfileScreen extends StatelessWidget {
             ),
             SizedBox(height: 10),
 
-            // 2. Danh sách thông tin & Chức năng
+            // 2. Hiển thị thông tin thực tế từ AuthProvider
             _buildInfoTile(
               Icons.email_outlined,
               "Email",
-              auth.userId != null ? "user@example.com" : "Chưa cập nhật",
-            ), // Demo email nếu AuthProvider chưa có getter
+              auth.userEmail ?? "Chưa cập nhật", // Lấy từ getter mới thêm
+            ),
             _buildInfoTile(
               Icons.phone_android_outlined,
               "Số điện thoại",
-              auth.userPhone ?? "Chưa cập nhật",
+              auth.userPhone ?? "Chưa cập nhật", // Lấy từ getter sẵn có
             ),
 
             SizedBox(height: 10),
 
-            _buildActionTile(context, Icons.history, "Lịch sử mua hàng", () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => OrdersScreen()),
-              );
-            }),
-
+            // 3. Nút chỉnh sửa
             _buildActionTile(
               context,
               Icons.edit_note_outlined,
               "Chỉnh sửa thông tin",
-              () {
-                _showEditDialog(context, auth);
-              },
+              () => _showEditDialog(context, auth),
             ),
 
             SizedBox(height: 30),
 
-            // 3. Nút Đăng xuất
+            // Nút đăng xuất (Cho tiện lợi)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: ElevatedButton.icon(
+              child: OutlinedButton.icon(
                 onPressed: () => auth.logout(),
                 icon: Icon(Icons.logout),
                 label: Text("ĐĂNG XUẤT"),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.redAccent,
-                  foregroundColor: Colors.white,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.red,
+                  side: BorderSide(color: Colors.red),
                   minimumSize: Size(double.infinity, 50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
                 ),
               ),
             ),
@@ -103,7 +97,6 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // Widget hiển thị thông tin (không bấm được)
   Widget _buildInfoTile(IconData icon, String label, String value) {
     return Container(
       color: Colors.white,
@@ -122,7 +115,6 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // Widget chức năng (bấm được)
   Widget _buildActionTile(
     BuildContext context,
     IconData icon,
@@ -141,11 +133,9 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // Dialog chỉnh sửa nhanh
   void _showEditDialog(BuildContext context, AuthProvider auth) {
-    final emailController = TextEditingController(
-      text: "email_cu@gmail.com",
-    ); // Thay bằng auth.email
+    // Gán dữ liệu hiện tại vào các ô nhập liệu
+    final emailController = TextEditingController(text: auth.userEmail);
     final phoneController = TextEditingController(text: auth.userPhone);
 
     showDialog(
@@ -157,11 +147,11 @@ class ProfileScreen extends StatelessWidget {
           children: [
             TextField(
               controller: emailController,
-              decoration: InputDecoration(labelText: "Email"),
+              decoration: InputDecoration(labelText: "Email mới"),
             ),
             TextField(
               controller: phoneController,
-              decoration: InputDecoration(labelText: "Số điện thoại"),
+              decoration: InputDecoration(labelText: "Số điện thoại mới"),
             ),
           ],
         ),
@@ -169,13 +159,18 @@ class ProfileScreen extends StatelessWidget {
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text("Hủy")),
           ElevatedButton(
             onPressed: () async {
+              // Gọi hàm cập nhật trong Provider
               bool ok = await auth.updateUserInfo(
                 emailController.text,
                 phoneController.text,
               );
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(ok ? "Đã cập nhật!" : "Lỗi cập nhật")),
+                SnackBar(
+                  content: Text(
+                    ok ? "Đã cập nhật thành công!" : "Lỗi: Không thể cập nhật",
+                  ),
+                ),
               );
             },
             child: Text("Lưu"),

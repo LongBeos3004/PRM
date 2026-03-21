@@ -10,6 +10,7 @@ app.use(cors());
 // Import Controller
 const orderCtrl = require('./controllers/controller');
 const productRoute = require('./routes/product');
+const userRoute = require('./routes/user');
 
 // Routes
 app.use('/api/products', productRoute);
@@ -26,6 +27,7 @@ app.delete('/api/orders/:id', orderCtrl.deleteOrder);           // Route xóa đ
 
 // User Routes
 app.get('/api/orders/user/:userId', orderCtrl.getOrdersByUser);
+app.use('/api/users', userRoute);
 
 // Kết nối MongoDB
 mongoose.connect(process.env.MONGO_URI)
