@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import '../models/product.dart';
 
-// 1. Tạo Model cho một món hàng trong giỏ (Có thêm số lượng)
+// 1. Tạo Model cho một món hàng trong giỏ
 class CartItem {
   final String id;
   final String name;
-  final int price;
+  final double price; // 🟢 Sửa từ int thành double
   final String imageUrl;
   int quantity;
 
@@ -20,22 +20,19 @@ class CartItem {
 
 // 2. Tạo Provider (Kho chứa) quản lý danh sách giỏ hàng
 class CartProvider with ChangeNotifier {
-  // Biến _items lưu trữ danh sách các món hàng (Dùng Map để dễ tìm kiếm theo ID)
   Map<String, CartItem> _items = {};
 
-  // Hàm lấy ra danh sách giỏ hàng
   Map<String, CartItem> get items {
     return {..._items};
   }
 
-  // Đếm tổng số món hàng trong giỏ (để hiện lên cái icon ở màn Home)
   int get itemCount {
     return _items.length;
   }
 
-  // Tính tổng tiền
-  int get totalAmount {
-    var total = 0;
+  // 🟢 Sửa kiểu trả về từ int thành double
+  double get totalAmount {
+    double total = 0.0; // 🟢 Sửa biến total thành double
     _items.forEach((key, cartItem) {
       total += cartItem.price * cartItem.quantity;
     });
@@ -63,20 +60,19 @@ class CartProvider with ChangeNotifier {
         () => CartItem(
           id: product.id,
           name: product.name,
-          price: product.price,
+          price: product.price, // Không còn bị lỗi gán double vào int nữa
           imageUrl: product.imageUrl,
           quantity: 1,
         ),
       );
     }
-    // DÒNG QUAN TRỌNG NHẤT: Báo cho toàn bộ app biết là giỏ hàng vừa thay đổi để vẽ lại giao diện!
     notifyListeners();
   }
 
   // Hàm Xóa một sản phẩm khỏi giỏ hàng
   void removeItem(String productId) {
     _items.remove(productId);
-    notifyListeners(); // Báo cho app vẽ lại giao diện
+    notifyListeners();
   }
 
   // Hàm dọn sạch giỏ hàng sau khi thanh toán
