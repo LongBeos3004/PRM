@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import 'admin_screen.dart';
 import 'order_admin_screen.dart';
+import 'user_admin_screen.dart';
 
 class AdminDashboard extends StatelessWidget {
   @override
@@ -163,7 +164,7 @@ class AdminDashboard extends StatelessWidget {
                     title: "KHÁCH HÀNG",
                     icon: Icons.people_outline,
                     color: Colors.greenAccent,
-                    destination: null,
+                    destination: UserAdminScreen(),
                   ),
                   _buildMenuCard(
                     context,

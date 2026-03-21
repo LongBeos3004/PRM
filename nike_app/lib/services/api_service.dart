@@ -91,4 +91,21 @@ class ApiService {
       return false;
     }
   }
+
+  // Hàm lấy danh sách khách hàng (Users)
+  static Future<List<dynamic>> getUsers() async {
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/users'),
+      ); // Thay đổi endpoint nếu cần
+
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      }
+      return [];
+    } catch (e) {
+      print('Lỗi lấy danh sách khách hàng: $e');
+      return [];
+    }
+  }
 }

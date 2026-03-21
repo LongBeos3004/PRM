@@ -28,4 +28,14 @@ router.put('/:id', async (req, res) => {
     }
   });
 
+  router.get('/', async (req, res) => {
+    try {
+        // Lấy tất cả user, có thể loại trừ password cho an toàn
+        const users = await User.find().select('-password'); 
+        res.json(users);
+    } catch (error) {
+        res.status(500).json({ message: "Lỗi Server", error: error.message });
+    }
+});
+
   module.exports = router;
