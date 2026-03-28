@@ -24,6 +24,10 @@ class _HomeScreenState extends State<HomeScreen> {
   late Future<List<Product>> futureProducts;
   String currentSort = 'newest';
 
+  // Thêm biến phân trang
+  int currentPage = 1;
+  final int itemsPerPage = 4; // Hiển thị 4 sản phẩm trên 1 trang (2 hàng)
+
   // Fake data cho danh mục sản phẩm
   final List<String> categories = [
     'Tất cả',
@@ -36,6 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _fetchProducts() {
     setState(() {
+      currentPage = 1; // Reset trang khi tải lại hoặc đổi danh mục
       futureProducts = ApiService.getProducts(
         category: categories[selectedCategory],
         sort: currentSort,
@@ -76,7 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     icon: Icon(
                       Icons.shopping_bag_outlined,
                       size: 28,
-                    ), // Đổi icon túi xách cho sang
+                    ),
                     onPressed: () {
                       Navigator.push(
                         context,
@@ -96,7 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           border: Border.all(
                             color: Colors.white,
                             width: 2,
-                          ), // Thêm viền trắng
+                          ),
                         ),
                         child: Text(
                           '${cart.itemCount}',
@@ -117,7 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       drawer: _buildDrawer(context),
       body: SingleChildScrollView(
-        physics: BouncingScrollPhysics(), // Hiệu ứng cuộn mượt kiểu iOS
+        physics: BouncingScrollPhysics(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -299,7 +304,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            // 5. GridView Sản phẩm (ĐÃ THÊM TÍNH NĂNG LỌC)
+            // 5. GridView Sản phẩm (ĐÃ THÊM PHÂN TRANG)
             FutureBuilder<List<Product>>(
               future: futureProducts,
               builder: (context, snapshot) {
@@ -348,147 +353,198 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 }
 
-                return GridView.builder(
-                  shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: 0.7,
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                  ),
-                  itemCount: displayedProducts.length,
-                  itemBuilder: (context, index) {
-                    final product = displayedProducts[index];
+                // --- LOGIC PHÂN TRANG FRONTEND ---
+                int totalProducts = displayedProducts.length;
+                int totalPages = (totalProducts / itemsPerPage).ceil();
+                
+                int startIndex = (currentPage - 1) * itemsPerPage;
+                int endIndex = startIndex + itemsPerPage;
+                if (endIndex > totalProducts) endIndex = totalProducts;
+                
+                List<Product> pageProducts = displayedProducts.sublist(startIndex, endIndex);
 
-                    // ... (Đoạn GestureDetector vẽ Giao diện từng sản phẩm ở dưới giữ nguyên như cũ)
-                    return GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                ProductDetailScreen(product: product),
-                          ),
-                        );
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: Colors.grey.shade100),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.03),
-                              blurRadius: 15,
-                              offset: Offset(0, 8),
+                return Column(
+                  children: [
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        childAspectRatio: 0.7,
+                        crossAxisSpacing: 16,
+                        mainAxisSpacing: 16,
+                      ),
+                      itemCount: pageProducts.length,
+                      itemBuilder: (context, index) {
+                        final product = pageProducts[index];
+
+                        return GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    ProductDetailScreen(product: product),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(color: Colors.grey.shade100),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.03),
+                                  blurRadius: 15,
+                                  offset: Offset(0, 8),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Stack(
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.vertical(
-                                      top: Radius.circular(20),
-                                    ),
-                                    child: Container(
-                                      color: Colors.grey[100],
-                                      width: double.infinity,
-                                      child: Hero(
-                                        tag: 'product-${product.id}',
-                                        child: CachedNetworkImage(
-                                          imageUrl: product.imageUrl,
-                                          fit: BoxFit.cover,
-                                          placeholder: (context, url) => Center(
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: Colors.grey,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Stack(
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.vertical(
+                                          top: Radius.circular(20),
+                                        ),
+                                        child: Container(
+                                          color: Colors.grey[100],
+                                          width: double.infinity,
+                                          child: Hero(
+                                            tag: 'product-${product.id}',
+                                            child: CachedNetworkImage(
+                                              imageUrl: product.imageUrl,
+                                              fit: BoxFit.cover,
+                                              placeholder: (context, url) => Center(
+                                                child: CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                  color: Colors.grey,
+                                                ),
+                                              ),
+                                              errorWidget: (context, url, error) =>
+                                                  Icon(
+                                                    Icons.broken_image,
+                                                    color: Colors.grey,
+                                                  ),
                                             ),
                                           ),
-                                          errorWidget: (context, url, error) =>
-                                              Icon(
-                                                Icons.broken_image,
-                                                color: Colors.grey,
-                                              ),
                                         ),
                                       ),
-                                    ),
-                                  ),
-                                  Positioned(
-                                    top: 8,
-                                    right: 8,
-                                    child: Container(
-                                      padding: EdgeInsets.all(5),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        Icons.favorite_border,
-                                        size: 16,
-                                        color: Colors.black54,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    product.name,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  SizedBox(height: 4),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        NumberFormat.currency(
-                                          locale: 'vi_VN',
-                                          symbol: 'đ',
-                                        ).format(product.price),
-                                        style: TextStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w900,
-                                          fontSize: 14,
+                                      Positioned(
+                                        top: 8,
+                                        right: 8,
+                                        child: Container(
+                                          padding: EdgeInsets.all(5),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Icon(
+                                            Icons.favorite_border,
+                                            size: 16,
+                                            color: Colors.black54,
+                                          ),
                                         ),
-                                      ),
-                                      Container(
-                                        padding: EdgeInsets.all(4),
-                                        decoration: BoxDecoration(
-                                          color: Colors.black,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Icon(Icons.add, color: Colors.white, size: 16),
                                       ),
                                     ],
                                   ),
-                                ],
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        product.name,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 14,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      SizedBox(height: 4),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            NumberFormat.currency(
+                                              locale: 'vi_VN',
+                                              symbol: 'đ',
+                                            ).format(product.price),
+                                            style: TextStyle(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w900,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                          Container(
+                                            padding: EdgeInsets.all(4),
+                                            decoration: BoxDecoration(
+                                              color: Colors.black,
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: Icon(Icons.add, color: Colors.white, size: 16),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+
+                    // --- THANH ĐIỀU HƯỚNG PHÂN TRANG ---
+                    if (totalPages > 1)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              decoration: BoxDecoration(
+                                color: currentPage > 1 ? Colors.black : Colors.grey[300],
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: IconButton(
+                                icon: Icon(Icons.arrow_back_ios_new, size: 16, color: currentPage > 1 ? Colors.white : Colors.grey),
+                                onPressed: currentPage > 1 ? () => setState(() => currentPage--) : null,
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 24),
+                              child: Text(
+                                'Trang $currentPage / $totalPages',
+                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.black87),
+                              ),
+                            ),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: currentPage < totalPages ? Colors.black : Colors.grey[300],
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: IconButton(
+                                icon: Icon(Icons.arrow_forward_ios, size: 16, color: currentPage < totalPages ? Colors.white : Colors.grey),
+                                onPressed: currentPage < totalPages ? () => setState(() => currentPage++) : null,
                               ),
                             ),
                           ],
                         ),
                       ),
-                    );
-                  },
+                  ],
                 );
               },
             ),
-            SizedBox(height: 30), // Cách đáy một khoảng cho dễ nhìn
+            SizedBox(height: 10), // Cách đáy một khoảng cho dễ nhìn
           ],
         ),
       ),
