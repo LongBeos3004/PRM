@@ -29,7 +29,7 @@ class ApiService {
   }
 
   // Thêm hàm tạo đơn hàng
-  static Future<String?> createOrder(Map<String, dynamic> orderData) async {
+  static Future<bool> createOrder(Map<String, dynamic> orderData) async {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/orders'),
@@ -38,13 +38,12 @@ class ApiService {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final data = json.decode(response.body);
-        return data['order']['_id']; // Trả về Order ID cục bộ
+        return true;
       }
-      return null;
+      return false;
     } catch (e) {
       print('Lỗi tạo đơn hàng: $e');
-      return null;
+      return false;
     }
   }
 
@@ -64,27 +63,7 @@ class ApiService {
     }
   }
 
-  // Hàm tạo link VNPay
-  static Future<String?> createVNPayUrl(String orderId, double amount) async {
-    try {
-      final response = await http.post(
-        Uri.parse('$baseUrl/vnpay/create_payment_url'),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({
-          'orderId': orderId,
-          'amount': amount,
-        }),
-      );
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        return data['url'];
-      }
-      return null;
-    } catch (e) {
-      print('Lỗi tạo link VNPay: $e');
-      return null;
-    }
-  }
+
 
   // Lấy đơn hàng của RIÊNG user đang đăng nhập
   static Future<List<dynamic>> getOrdersByUser(String userId) async {

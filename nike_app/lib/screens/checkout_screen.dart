@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../providers/cart_provider.dart';
 import '../providers/auth_provider.dart'; 
 import '../services/api_service.dart';
@@ -27,9 +26,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     });
   }
 
-  Future<void> _submitOrder(CartProvider cart, bool isVNPay) async {
+  Future<void> _submitOrder(CartProvider cart) async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     final auth = Provider.of<AuthProvider>(context, listen: false);
 
     setState(() {
@@ -54,64 +53,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           .toList(),
     };
 
-    // 1. Lưu hóa đơn vào Backend trước để lấy OrderID
-    final String? orderId = await ApiService.createOrder(orderData);
+    final success = await ApiService.createOrder(orderData);
 
     setState(() {
       _isLoading = false;
     });
 
-    if (orderId != null) {
-      // Lưu lại tổng tiền vì sau dòng này cart sẽ bị clear
-      final double total = cart.totalAmount;
-      cart.clear(); // Xóa sạch giỏ hàng
-
-      if (isVNPay) {
-        // Lấy link thanh toán mã hóa từ Server VNPay
-        final String? paymentUrl = await ApiService.createVNPayUrl(orderId, total);
-        
-        if (paymentUrl != null) {
-          final Uri url = Uri.parse(paymentUrl);
-          
-          // Mở trình duyệt Web (hoặc Webview hệ thống)
-          if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Không thể mở cổng thanh toán VNPay!'))
-            );
-          }
-          
-          // Hiển thị Popup xác nhận hoàn thành
-          showDialog(
-            context: context, 
-            barrierDismissible: false,
-            builder: (ctx) => AlertDialog(
-              title: Text('VNPay Checkout', style: TextStyle(fontWeight: FontWeight.bold)),
-              content: Text('Vui lòng hoàn tất thanh toán trên Web Security của VNPay, sau đó bấm XONG để làm mới Lịch Sử Mua Hàng.'),
-              actions: [
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
-                  onPressed: () {
-                    Navigator.of(ctx).pop(); 
-                    Navigator.of(context).popUntil((route) => route.isFirst); // Về trang chủ
-                  },
-                  child: Text('Đã Trả Tiền Xong', style: TextStyle(color: Colors.white)),
-                )
-              ]
-            )
-          );
-        } else {
-           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Lỗi Server tạo link thanh toán.')));
-        }
-
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Đặt hàng COD thành công!'))
-        );
-        Navigator.of(context).popUntil((route) => route.isFirst);
-      }
+    if (success) {
+      cart.clear();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Đặt hàng thành công!')));
+      Navigator.of(context).popUntil((route) => route.isFirst);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Hệ thống bận, không thể đặt hàng.'))
+        SnackBar(content: Text('Đặt hàng thất bại, vui lòng thử lại.')),
       );
     }
   }
@@ -124,7 +78,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: Text(
-          'Thanh Toán',
+          'Thanh toán',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
@@ -138,14 +92,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           child: ListView(
             children: [
               Text(
-                'Thông tin người nhận',
+                'Thông tin nhận hàng',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
-              SizedBox(height: 16),
+              SizedBox(height: 20),
               TextFormField(
                 controller: _nameController,
                 decoration: InputDecoration(
-                  labelText: 'Họ và tên',
+                  labelText: 'Họ và tên người nhận',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -164,18 +118,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ),
                 keyboardType: TextInputType.phone,
                 validator: (value) =>
-                    value!.isEmpty ? 'Vui lòng nhập SĐT' : null,
+                    value!.isEmpty ? 'Vui lòng nhập số điện thoại' : null,
               ),
               SizedBox(height: 16),
               TextFormField(
                 controller: _addressController,
                 decoration: InputDecoration(
-                  labelText: 'Địa chỉ giao hàng',
+                  labelText: 'Địa chỉ chi tiết',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
+                  hintText: 'Số nhà, tên đường, phường/xã...',
                 ),
-                maxLines: 2,
+                maxLines: 3,
                 validator: (value) =>
                     value!.isEmpty ? 'Vui lòng nhập địa chỉ' : null,
               ),
@@ -206,47 +161,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   ? Center(
                       child: CircularProgressIndicator(color: Colors.black),
                     )
-                  : Column(
-                      children: [
-                        ElevatedButton.icon(
-                          icon: Icon(Icons.security, color: Colors.white),
-                          label: Text(
-                            'THANH TOÁN ONLINE (VNPAY)',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue[800],
-                            minimumSize: Size(double.infinity, 55),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          onPressed: () => _submitOrder(cart, true),
+                  : ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.black,
+                        minimumSize: Size(double.infinity, 55),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        SizedBox(height: 12),
-                        OutlinedButton.icon(
-                          icon: Icon(Icons.local_shipping, color: Colors.black),
-                          label: Text(
-                            'NHẬN HÀNG TRẢ TIỀN (COD)',
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: Size(double.infinity, 55),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          onPressed: () => _submitOrder(cart, false),
+                      ),
+                      onPressed: () => _submitOrder(cart),
+                      child: Text(
+                        'XÁC NHẬN ĐẶT HÀNG',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
                         ),
-                      ],
+                      ),
                     ),
             ],
           ),
