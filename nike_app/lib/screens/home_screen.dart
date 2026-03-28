@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:nike_app/providers/auth_provider.dart';
+import 'package:nike_app/providers/favorite_provider.dart';
 import 'package:nike_app/screens/admin_screen.dart';
+import 'package:nike_app/screens/favorite_screen.dart';
 import 'package:provider/provider.dart';
 import '../providers/cart_provider.dart';
 import '../models/product.dart';
@@ -533,6 +535,17 @@ class _HomeScreenState extends State<HomeScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => ProfileScreen()),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.favorite, color: Colors.redAccent),
+            title: Text('Yêu thích'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => FavoriteScreen()),
               );
             },
           ),

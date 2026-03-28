@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/cart_provider.dart';
+import '../providers/favorite_provider.dart';
 import '../models/product.dart';
 
 class ProductDetailScreen extends StatelessWidget {
@@ -26,6 +27,29 @@ class ProductDetailScreen extends StatelessWidget {
         foregroundColor: Colors.black,
         title: Text('CHI TIẾT', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
         centerTitle: true,
+        actions: [
+          Consumer<FavoriteProvider>(
+            builder: (context, fav, child) {
+              final isFav = fav.isFavorite(product.id);
+              return IconButton(
+                icon: Icon(
+                  isFav ? Icons.favorite : Icons.favorite_border,
+                  color: isFav ? Colors.redAccent : Colors.black,
+                ),
+                onPressed: () {
+                  fav.toggleFavorite(product.id);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(isFav ? 'Đã bỏ yêu thích' : 'Đã thêm ${product.name} vào mục Yêu thích'),
+                      duration: Duration(seconds: 1),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+          SizedBox(width: 8),
+        ],
       ),
 
       // 4. Nội dung chính có thể cuộn được
