@@ -7,7 +7,6 @@ import 'providers/cart_provider.dart'; // Import cái kho chứa mình vừa t�
 import 'providers/auth_provider.dart';
 import 'providers/favorite_provider.dart';
 import 'screens/login_screen.dart';
-import 'screens/admin_dashboard.dart';
 
 void main() {
   runApp(const MyApp());
@@ -47,7 +46,7 @@ class MyApp extends StatelessWidget {
           home: Consumer<AuthProvider>(
             builder: (ctx, auth, _) {
               if (auth.isAuth) {
-                return auth.isAdmin ? AdminDashboard() : HomeScreen();
+                return HomeScreen();
               }
 
               // Nếu chưa auth, thử tự động đăng nhập từ bộ nhớ máy

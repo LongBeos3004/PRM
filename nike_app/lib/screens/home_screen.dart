@@ -3,7 +3,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:nike_app/providers/auth_provider.dart';
 import 'package:nike_app/providers/favorite_provider.dart';
-import 'package:nike_app/screens/admin_screen.dart';
 import 'package:nike_app/screens/favorite_screen.dart';
 import 'package:provider/provider.dart';
 import '../providers/cart_provider.dart';
@@ -566,28 +565,6 @@ class _HomeScreenState extends State<HomeScreen> {
               setState(() {});
             },
           ),
-          if (Provider.of<AuthProvider>(context).isAdmin)
-            ListTile(
-              leading: Icon(Icons.admin_panel_settings, color: Colors.blue),
-              title: Text(
-                'Quản lý sản phẩm',
-                style: TextStyle(
-                  color: Colors.blue,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              onTap: () async {
-                Navigator.pop(context);
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => AdminScreen()),
-                );
-                setState(() {
-                  futureProducts =
-                      ApiService.getProducts(); // Refresh lại danh sách nếu admin có thêm/sửa/xóa
-                });
-              },
-            ),
           Divider(),
           ListTile(
             leading: Icon(Icons.exit_to_app, color: Colors.red),
