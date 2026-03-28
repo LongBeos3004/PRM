@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 import '../providers/cart_provider.dart';
 
 import 'checkout_screen.dart';
@@ -39,41 +40,62 @@ class CartScreen extends StatelessWidget {
                   child: ListView.builder(
                     itemCount: cartItems.length,
                     itemBuilder: (context, i) {
-                      return Card(
-                        margin: EdgeInsets.symmetric(
-                          horizontal: 15,
-                          vertical: 8,
+                      final productId = productIds[i];
+                      return Dismissible(
+                        key: ValueKey(productId),
+                        direction: DismissDirection.endToStart,
+                        background: Container(
+                          alignment: Alignment.centerRight,
+                          padding: EdgeInsets.only(right: 20),
+                          margin: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.redAccent,
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Icon(Icons.delete, color: Colors.white, size: 30),
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: ListTile(
-                          contentPadding: EdgeInsets.all(10),
-                          leading: ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Image.network(
-                              cartItems[i].imageUrl,
-                              width: 60,
-                              height: 60,
-                              fit: BoxFit.cover,
+                        onDismissed: (direction) {
+                          cart.removeItem(productId);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Đã xóa khỏi giỏ hàng')),
+                          );
+                        },
+                        child: Card(
+                          margin: EdgeInsets.symmetric(
+                            horizontal: 15,
+                            vertical: 8,
+                          ),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(15),
+                            side: BorderSide(color: Colors.grey.shade200),
+                          ),
+                          child: ListTile(
+                            contentPadding: EdgeInsets.all(10),
+                            leading: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: Image.network(
+                                cartItems[i].imageUrl,
+                                width: 60,
+                                height: 60,
+                                fit: BoxFit.cover,
+                              ),
                             ),
-                          ),
-                          title: Text(
-                            cartItems[i].name,
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Text(
-                            'Số lượng: ${cartItems[i].quantity}  x  ${cartItems[i].price}đ',
-                            style: TextStyle(color: Colors.blue[700]),
-                          ),
-                          trailing: IconButton(
-                            icon: Icon(Icons.delete, color: Colors.redAccent),
-                            onPressed: () {
-                              // Gọi hàm xóa đã tạo ở Bước 1
-                              cart.removeItem(productIds[i]);
-                            },
+                            title: Text(
+                              cartItems[i].name,
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: Text(
+                              'SL: ${cartItems[i].quantity}  x  ${NumberFormat.currency(locale: 'vi_VN', symbol: 'đ').format(cartItems[i].price)}',
+                              style: TextStyle(color: Colors.grey[600]),
+                            ),
+                            trailing: Text(
+                              NumberFormat.currency(locale: 'vi_VN', symbol: 'đ')
+                                  .format(cartItems[i].price * cartItems[i].quantity),
+                              style: TextStyle(fontWeight: FontWeight.w900, color: Colors.black),
+                            ),
                           ),
                         ),
                       );
@@ -110,7 +132,7 @@ class CartScreen extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '${cart.totalAmount} đ',
+                            NumberFormat.currency(locale: 'vi_VN', symbol: 'đ').format(cart.totalAmount),
                             style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
