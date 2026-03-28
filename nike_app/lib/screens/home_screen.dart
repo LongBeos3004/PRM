@@ -23,6 +23,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late Future<List<Product>> futureProducts;
+  String currentSort = 'newest';
 
   // Fake data cho danh mục sản phẩm
   final List<String> categories = [
@@ -34,10 +35,19 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
   int selectedCategory = 0;
 
+  void _fetchProducts() {
+    setState(() {
+      futureProducts = ApiService.getProducts(
+        category: categories[selectedCategory],
+        sort: currentSort,
+      );
+    });
+  }
+
   @override
   void initState() {
     super.initState();
-    futureProducts = ApiService.getProducts();
+    _fetchProducts();
   }
 
   @override
@@ -228,7 +238,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 itemBuilder: (context, index) {
                   bool isSelected = selectedCategory == index;
                   return GestureDetector(
-                    onTap: () => setState(() => selectedCategory = index),
+                    onTap: () {
+                      setState(() => selectedCategory = index);
+                      _fetchProducts();
+                    },
                     child: Container(
                       margin: EdgeInsets.only(right: 10),
                       padding: EdgeInsets.symmetric(
@@ -262,14 +275,25 @@ class _HomeScreenState extends State<HomeScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Sản phẩm phổ biến',
+                     categories[selectedCategory] == 'Tất cả' ? 'Sản phẩm phổ biến' : categories[selectedCategory],
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
-                  Text(
-                    'Xem tất cả',
-                    style: TextStyle(
-                      color: Colors.blue,
-                      fontWeight: FontWeight.w600,
+                  DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: currentSort,
+                      icon: Icon(Icons.sort, size: 20, color: Colors.black54),
+                      style: TextStyle(color: Colors.black, fontSize: 13, fontWeight: FontWeight.bold),
+                      items: [
+                        DropdownMenuItem(value: 'newest', child: Text('Mới nhất')),
+                        DropdownMenuItem(value: 'price_asc', child: Text('Giá thấp -> cao')),
+                        DropdownMenuItem(value: 'price_desc', child: Text('Giá cao -> thấp')),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) {
+                          currentSort = value;
+                          _fetchProducts();
+                        }
+                      },
                     ),
                   ),
                 ],
@@ -311,36 +335,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   return Center(child: Text('Chưa có sản phẩm nào.'));
                 }
 
-                // --- ĐOẠN CODE LỌC SẢN PHẨM ---
-                List<Product> allProducts = snapshot.data!;
-                List<Product> displayedProducts = [];
+                List<Product> displayedProducts = snapshot.data!;
 
-                // Lấy tên danh mục đang được chọn (VD: 'Running')
-                String selectedCatName = categories[selectedCategory];
-
-                if (selectedCatName == 'Tất cả') {
-                  displayedProducts = allProducts; // Hiện tất cả
-                } else {
-                  // Lọc những sản phẩm có category trùng với category đang chọn
-                  displayedProducts = allProducts.where((product) {
-                    return product.category.toLowerCase() ==
-                        selectedCatName.toLowerCase();
-                  }).toList();
-                }
-
-                // Nếu danh mục này không có giày nào
                 if (displayedProducts.isEmpty) {
                   return Padding(
                     padding: const EdgeInsets.all(50.0),
                     child: Center(
                       child: Text(
-                        'Không có sản phẩm nào thuộc danh mục này.',
+                        'Không tìm thấy sản phẩm nào.',
                         style: TextStyle(color: Colors.grey),
                       ),
                     ),
                   );
                 }
-                // ------------------------------
 
                 return GridView.builder(
                   shrinkWrap: true,
@@ -352,11 +359,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisSpacing: 16,
                     mainAxisSpacing: 16,
                   ),
-                  itemCount: displayedProducts
-                      .length, // Thay snapshot.data!.length thành displayedProducts.length
+                  itemCount: displayedProducts.length,
                   itemBuilder: (context, index) {
-                    final product =
-                        displayedProducts[index]; // Lấy từ danh sách đã lọc
+                    final product = displayedProducts[index];
 
                     // ... (Đoạn GestureDetector vẽ Giao diện từng sản phẩm ở dưới giữ nguyên như cũ)
                     return GestureDetector(

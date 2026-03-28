@@ -10,14 +10,21 @@ class ApiService {
   static const String baseUrl = 'http://10.0.2.2:5000/api';
 
   // Trong api_service.dart
-  static Future<List<Product>> getProducts() async {
-    final response = await http.get(Uri.parse('$baseUrl/products'));
+  static Future<List<Product>> getProducts({String category = 'Tất cả', String sort = 'newest'}) async {
+    final Map<String, String> queryParams = {};
+    if (category != 'Tất cả') {
+      queryParams['category'] = category;
+    }
+    queryParams['sort'] = sort;
+
+    final uri = Uri.parse('$baseUrl/products').replace(queryParameters: queryParams);
+    
+    final response = await http.get(uri);
     if (response.statusCode == 200) {
       List<dynamic> body = json.decode(response.body);
-      // Chuyển đổi JSON mới nhất từ server thành danh sách Product
       return body.map((item) => Product.fromJson(item)).toList();
     } else {
-      throw "Khong the lay danh sach san pham";
+      throw "Không thể lấy danh sách sản phẩm";
     }
   }
 
@@ -69,6 +76,20 @@ class ApiService {
       }
       return [];
     } catch (e) {
+      return [];
+    }
+  }
+
+  // Thống kê doanh thu cho Admin
+  static Future<List<dynamic>> getOrderStats() async {
+    try {
+      final response = await http.get(Uri.parse('$baseUrl/orders/stats'));
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      }
+      return [];
+    } catch (e) {
+      print('Lỗi lấy thống kê: $e');
       return [];
     }
   }

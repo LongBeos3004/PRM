@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nike_app/services/api_service.dart';
 import 'package:provider/provider.dart';
+import 'package:fl_chart/fl_chart.dart';
 import '../providers/auth_provider.dart';
 import 'admin_screen.dart';
 import 'order_admin_screen.dart';
@@ -65,10 +66,11 @@ class AdminDashboard extends StatelessWidget {
 
               // --- PHẦN THẺ THỐNG KÊ (CẬP NHẬT TỰ ĐỘNG) ---
               FutureBuilder(
-                // Gọi cùng lúc 2 API để lấy danh sách Đơn hàng và Sản phẩm
+                // Gọi cùng lúc 3 API để lấy danh sách Đơn hàng, Sản phẩm và Thống kê Doanh thu
                 future: Future.wait([
                   ApiService.getOrders(), // Kết quả nằm ở vị trí thứ 0
                   ApiService.getProducts(), // Kết quả nằm ở vị trí thứ 1
+                  ApiService.getOrderStats(), // Nhóm thứ 2
                 ]),
                 builder: (context, AsyncSnapshot<List<dynamic>> snapshot) {
                   // Đang tải dữ liệu thì hiện vòng xoay nhỏ
@@ -95,6 +97,7 @@ class AdminDashboard extends StatelessWidget {
                   // Khởi tạo biến đếm
                   int ordersCount = 0;
                   int productsCount = 0;
+                  List<dynamic> rawStats = [];
 
                   // Nếu có dữ liệu trả về, lấy độ dài (length) của danh sách
                   if (snapshot.hasData) {
@@ -102,27 +105,34 @@ class AdminDashboard extends StatelessWidget {
                         (snapshot.data![0] as List).length; // Đếm số đơn hàng
                     productsCount =
                         (snapshot.data![1] as List).length; // Đếm số sản phẩm
+                    rawStats = snapshot.data![2] as List<dynamic>;
                   }
 
-                  return SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        _buildStatCard(
-                          "ĐƠN HÀNG",
-                          "$ordersCount", // Truyền biến số lượng vào đây
-                          Icons.shopping_cart,
-                          Colors.orange,
+                  return Column(
+                    children: [
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _buildStatCard(
+                              "ĐƠN HÀNG",
+                              "$ordersCount", // Truyền biến số lượng vào đây
+                              Icons.shopping_cart,
+                              Colors.orange,
+                            ),
+                            SizedBox(width: 12),
+                            _buildStatCard(
+                              "SẢN PHẨM",
+                              "$productsCount", // Truyền biến số lượng vào đây
+                              Icons.inventory,
+                              Colors.blue,
+                            ),
+                          ],
                         ),
-                        SizedBox(width: 12),
-                        _buildStatCard(
-                          "SẢN PHẨM",
-                          "$productsCount", // Truyền biến số lượng vào đây
-                          Icons.inventory,
-                          Colors.blue,
-                        ),
-                      ],
-                    ),
+                      ),
+                      SizedBox(height: 25),
+                      _buildRevenueChart(rawStats),
+                    ],
                   );
                 },
               ),
@@ -283,6 +293,105 @@ class AdminDashboard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildRevenueChart(List<dynamic> stats) {
+    if (stats.isEmpty) return SizedBox.shrink();
+
+    double maxRevenue = 0;
+    List<BarChartGroupData> barGroups = [];
+
+    for (int i = 0; i < stats.length; i++) {
+      final s = stats[i];
+      final double revenue = (s['totalRevenue'] ?? 0).toDouble();
+      if (revenue > maxRevenue) maxRevenue = revenue;
+
+      barGroups.add(
+        BarChartGroupData(
+          x: i,
+          barRods: [
+            BarChartRodData(
+              toY: revenue,
+              color: Colors.black,
+              width: 16,
+              borderRadius: BorderRadius.circular(4),
+              backDrawRodData: BackgroundBarChartRodData(
+                show: true,
+                toY: maxRevenue * 1.2,
+                color: Colors.grey[200],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      height: 250,
+      padding: EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: Offset(0, 5),
+          )
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Doanh thu 7 ngày',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
+          SizedBox(height: 20),
+          Expanded(
+            child: BarChart(
+              BarChartData(
+                alignment: BarChartAlignment.spaceAround,
+                maxY: maxRevenue * 1.2 == 0 ? 1000 : maxRevenue * 1.2,
+                barGroups: barGroups,
+                borderData: FlBorderData(show: false),
+                titlesData: FlTitlesData(
+                  leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (value, meta) {
+                        if (value.toInt() >= stats.length) return SizedBox.shrink();
+                        String dateStr = stats[value.toInt()]['_id'].toString();
+                        String dayMonth = dateStr.length >= 5 ? dateStr.substring(dateStr.length - 5) : dateStr;
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 8.0),
+                          child: Text(dayMonth.replaceAll('-', '/'), style: TextStyle(fontSize: 10, color: Colors.grey, fontWeight: FontWeight.bold)),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                gridData: FlGridData(show: false),
+                barTouchData: BarTouchData(
+                  touchTooltipData: BarTouchTooltipData(
+                    getTooltipColor: (_) => Colors.black87,
+                    getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                      return BarTooltipItem(
+                        '${rod.toY.toInt()} đ',
+                        TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

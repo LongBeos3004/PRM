@@ -22,6 +22,7 @@ app.post('/api/login', orderCtrl.login);
 // Order Routes
 app.post('/api/orders', orderCtrl.createOrder);
 app.get('/api/orders', orderCtrl.getAllOrders);
+app.get('/api/orders/stats', orderCtrl.getOrderStats); // Trả về thống kê doanh thu
 app.put('/api/orders/:id/status', orderCtrl.updateOrderStatus); // Route cập nhật trạng thái
 app.delete('/api/orders/:id', orderCtrl.deleteOrder);           // Route xóa đơn hàng
 

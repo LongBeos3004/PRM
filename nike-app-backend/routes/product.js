@@ -18,13 +18,26 @@ router.post('/', async (req, res) => {
     }
 });
 
-// 2. API: LẤY DANH SÁCH TẤT CẢ GIÀY (GET)
+// 2. API: LẤY DANH SÁCH GIÀY CÓ LỌC VÀ SẮP XẾP (GET)
 router.get('/', async (req, res) => {
     try {
-        // Tìm toàn bộ dữ liệu trong bảng Product
-        const products = await Product.find(); 
+        const { sort, category } = req.query;
         
-        // Trả về danh sách (Mã 200: OK)
+        let query = {};
+        if (category && category !== 'Tất cả') {
+            // Case-insensitive search for category
+            query.category = { $regex: new RegExp('^' + category + '$', 'i') };
+        }
+
+        let sortObj = { createdAt: -1 }; // Mặc định mới nhất
+        if (sort === 'price_asc') {
+            sortObj = { price: 1 };
+        } else if (sort === 'price_desc') {
+            sortObj = { price: -1 };
+        }
+
+        // Tìm toàn bộ dữ liệu dựa theo bộ lọc và sắp xếp
+        const products = await Product.find(query).sort(sortObj); 
         res.status(200).json(products); 
     } catch (err) {
         res.status(500).json({ message: "Lỗi server khi lấy danh sách", error: err });

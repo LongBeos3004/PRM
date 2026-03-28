@@ -117,3 +117,23 @@ exports.deleteOrder = async (req, res) => {
         res.status(500).json({ message: 'Lỗi khi xóa đơn hàng' });
     }
 };
+
+exports.getOrderStats = async (req, res) => {
+    try {
+        // Gom nhóm đơn hàng theo ngày và tính tổng tiền
+        const stats = await Order.aggregate([
+            {
+                $group: {
+                    _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+                    totalRevenue: { $sum: "$totalAmount" },
+                    orderCount: { $sum: 1 }
+                }
+            },
+            { $sort: { _id: 1 } }, // Sắp xếp tăng dần theo ngày
+            { $limit: 7 } // Theo dõi 7 ngày gần đây
+        ]);
+        res.status(200).json(stats);
+    } catch (error) {
+        res.status(500).json({ message: 'Lỗi server khi lấy thống kê doanh thu' });
+    }
+};

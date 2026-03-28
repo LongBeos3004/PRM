@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart'; // THÊM DÒNG NÀY
+import 'package:intl/intl.dart';
 import '../services/api_service.dart';
 import '../providers/auth_provider.dart'; // THÊM DÒNG NÀY
 
@@ -33,6 +34,71 @@ class _OrdersScreenState extends State<OrdersScreen> {
       default:
         return Colors.grey;
     }
+  }
+
+  Widget _buildOrderStepper(String status) {
+    int currentStep = 0;
+    if (status == 'Shipping') currentStep = 1;
+    if (status == 'Delivered') currentStep = 2;
+    if (status == 'Cancelled') {
+      return Container(
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: BoxDecoration(color: Colors.red.withOpacity(0.08), borderRadius: BorderRadius.circular(12)),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.cancel, color: Colors.red, size: 20),
+            SizedBox(width: 8),
+            Text('Đơn hàng đã bị hủy', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        Row(
+          children: [
+            _buildDot(isActive: currentStep >= 0),
+            _buildLine(isActive: currentStep >= 1),
+            _buildDot(isActive: currentStep >= 1),
+            _buildLine(isActive: currentStep >= 2),
+            _buildDot(isActive: currentStep >= 2),
+          ],
+        ),
+        SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('Chờ duyệt', style: TextStyle(fontSize: 12, fontWeight: currentStep >= 0 ? FontWeight.bold : FontWeight.w500, color: currentStep >= 0 ? Colors.black : Colors.grey)),
+            Text('Đang giao', style: TextStyle(fontSize: 12, fontWeight: currentStep >= 1 ? FontWeight.bold : FontWeight.w500, color: currentStep >= 1 ? Colors.black : Colors.grey)),
+            Text('Thành công', style: TextStyle(fontSize: 12, fontWeight: currentStep >= 2 ? FontWeight.bold : FontWeight.w500, color: currentStep >= 2 ? Colors.black : Colors.grey)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDot({required bool isActive}) {
+    return Container(
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: isActive ? Colors.black : Colors.grey[200],
+        border: Border.all(color: isActive ? Colors.black : Colors.grey.shade300, width: 2),
+      ),
+      child: isActive ? Icon(Icons.check, size: 16, color: Colors.white) : null,
+    );
+  }
+
+  Widget _buildLine({required bool isActive}) {
+    return Expanded(
+      child: Container(
+        height: 3,
+        color: isActive ? Colors.black : Colors.grey[200],
+      ),
+    );
   }
 
   @override
@@ -141,38 +207,22 @@ class _OrdersScreenState extends State<OrdersScreen> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      SizedBox(height: 12),
+                      SizedBox(height: 16),
+                      // Gọi Widget Tracker mới
+                      _buildOrderStepper(status),
+                      SizedBox(height: 16),
+                      Divider(height: 1),
+                      SizedBox(height: 16),
 
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          // Badge trạng thái
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: _getStatusColor(status).withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: _getStatusColor(status).withOpacity(0.5),
-                              ),
-                            ),
-                            child: Text(
-                              status,
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: _getStatusColor(status),
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
+                          Text('Tổng số tiền:', style: TextStyle(color: Colors.grey[600], fontSize: 14)),
                           Text(
-                            'Tổng: ${order['totalAmount']} đ',
+                            NumberFormat.currency(locale: 'vi_VN', symbol: 'đ').format(order['totalAmount'] ?? 0),
                             style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 18,
                               color: Colors.black,
                             ),
                           ),
