@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart'; // Import provider
+import 'package:google_fonts/google_fonts.dart';
 
 import 'screens/home_screen.dart';
 import 'providers/cart_provider.dart'; // Import cái kho chứa mình vừa tạo
@@ -25,7 +26,21 @@ class MyApp extends StatelessWidget {
         builder: (ctx, auth, _) => MaterialApp(
           title: 'Nike App',
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(primarySwatch: Colors.blue),
+          theme: ThemeData(
+            primaryColor: Colors.black,
+            scaffoldBackgroundColor: Colors.grey[50], // Sạch hơn grey[100]
+            colorScheme: ColorScheme.light(
+              primary: Colors.black,
+              secondary: Colors.orangeAccent,
+            ),
+            textTheme: GoogleFonts.interTextTheme(Theme.of(context).textTheme),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Colors.white,
+              foregroundColor: Colors.black,
+              elevation: 0,
+              centerTitle: true,
+            ),
+          ),
           // LOGIC PHÂN LUỒNG MỚI TẠI ĐÂY:
           home: Consumer<AuthProvider>(
             builder: (ctx, auth, _) {

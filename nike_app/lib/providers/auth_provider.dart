@@ -54,12 +54,12 @@ class AuthProvider with ChangeNotifier {
         _email = data['email']; // Lưu Email
 
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('token', _token!);
-        await prefs.setString('username', _username!);
-        await prefs.setString('role', _role!);
-        await prefs.setString('userId', _userId!);
-        await prefs.setString('phone', _phone!);
-        await prefs.setString('email', _email!);
+        await prefs.setString('token', _token ?? '');
+        await prefs.setString('username', _username ?? '');
+        await prefs.setString('role', _role ?? 'user');
+        await prefs.setString('userId', _userId ?? '');
+        await prefs.setString('phone', _phone ?? ''); // 🟢 Đã sửa để không bị lỗi null
+        await prefs.setString('email', _email ?? ''); // 🟢 Đã sửa để không bị lỗi null
 
         notifyListeners();
         return true;

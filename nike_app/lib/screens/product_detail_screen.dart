@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 import '../providers/cart_provider.dart';
 import '../models/product.dart';
 
@@ -16,13 +17,15 @@ class ProductDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+      extendBodyBehindAppBar: true,
 
       // 3. Thanh tiêu đề phía trên (AppBar)
       appBar: AppBar(
-        backgroundColor: Colors.transparent, // Nền trong suốt
-        elevation: 0, // Xóa bóng mờ
-        foregroundColor: Colors.black, // Màu chữ và nút quay lại là màu đen
-        title: Text('Chi tiết sản phẩm', style: TextStyle(fontSize: 18)),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        foregroundColor: Colors.black,
+        title: Text('CHI TIẾT', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
+        centerTitle: true,
       ),
 
       // 4. Nội dung chính có thể cuộn được
@@ -32,54 +35,64 @@ class ProductDetailScreen extends StatelessWidget {
           children: [
             // --- Phần 1: Ảnh sản phẩm to bự ---
             Container(
-              width: double.infinity, // Rộng full màn hình
-              height: 300, // Cao 300 pixel
-              color: Colors.grey[100], // Nền xám nhạt làm nổi bật giày trắng
-              child: CachedNetworkImage(
-                imageUrl: product.imageUrl,
-                fit: BoxFit.contain, // Hiển thị trọn vẹn bức ảnh
+              width: double.infinity,
+              height: 450,
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(40),
+                  bottomRight: Radius.circular(40),
+                ),
+              ),
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(20.0),
+                  child: CachedNetworkImage(
+                    imageUrl: product.imageUrl,
+                    fit: BoxFit.contain,
+                  ),
+                ),
               ),
             ),
 
             // --- Phần 2: Thông tin chi tiết ---
             Padding(
-              padding: const EdgeInsets.all(
-                20.0,
-              ), // Tạo khoảng lề 20px xung quanh
+              padding: const EdgeInsets.all(24.0),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start, // Căn lề trái
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Tên sản phẩm
                   Text(
                     product.name,
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, height: 1.2),
                   ),
-                  SizedBox(height: 10), // Khoảng trống nhỏ 10px
+                  SizedBox(height: 12),
                   // Giá tiền
                   Text(
-                    '${product.price} đ', // Tạm thời để nguyên số, bài sau sẽ format đẹp hơn
+                    NumberFormat.currency(locale: 'vi_VN', symbol: 'đ').format(product.price),
                     style: TextStyle(
-                      fontSize: 20,
-                      color: Colors.redAccent,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 22,
+                      color: Colors.black,
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
-                  SizedBox(height: 20),
+                  SizedBox(height: 30),
 
                   // Tiêu đề Mô tả
                   Text(
                     'Mô tả sản phẩm',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                   ),
-                  SizedBox(height: 10),
+                  SizedBox(height: 12),
 
                   // Nội dung mô tả
                   Text(
                     product.description,
                     style: TextStyle(
                       fontSize: 16,
-                      color: Colors.grey[800],
-                      height: 1.5,
+                      color: Colors.black54,
+                      height: 1.6,
                     ),
                   ),
                 ],
@@ -91,32 +104,51 @@ class ProductDetailScreen extends StatelessWidget {
 
       // 5. Nút "Thêm vào giỏ hàng" gắn chặt ở đáy màn hình
       bottomNavigationBar: Container(
-        padding: EdgeInsets.all(20),
-        child: ElevatedButton(
-          onPressed: () {
-            // 1. Dùng Provider gọi hàm addItem để nhét đôi giày này vào kho
-            // listen: false nghĩa là nút bấm này chỉ ra lệnh chứ không cần vẽ lại chính nó
-            Provider.of<CartProvider>(context, listen: false).addItem(product);
-
-            // 2. Hiển thị một cái thông báo nhỏ (SnackBar) bật lên từ dưới đáy màn hình
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Đã thêm ${product.name} vào giỏ hàng'),
-                duration: Duration(seconds: 2), // Hiện 2 giây rồi tự tắt
-                backgroundColor: Colors.green, // Màu xanh lá báo thành công
-              ),
-            );
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.black, // Nút màu đen chuẩn style Nike
-            padding: EdgeInsets.symmetric(vertical: 15),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30), // Bo tròn góc nút
+        padding: EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: Colors.grey.shade100)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              offset: Offset(0, -5),
+              blurRadius: 10,
             ),
-          ),
-          child: Text(
-            'Thêm vào giỏ hàng',
-            style: TextStyle(fontSize: 18, color: Colors.white),
+          ],
+        ),
+        child: SafeArea(
+          child: ElevatedButton(
+            onPressed: () {
+              Provider.of<CartProvider>(context, listen: false).addItem(product);
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Đã thêm ${product.name} vào giỏ hàng'),
+                  duration: Duration(seconds: 2),
+                  backgroundColor: Colors.black87, // Trông premium hơn xanh lá
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.black,
+              foregroundColor: Colors.white,
+              padding: EdgeInsets.symmetric(vertical: 18),
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(30),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.shopping_bag_outlined, size: 24),
+                SizedBox(width: 10),
+                Text(
+                  'Thêm vào giỏ hàng',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -74,16 +74,27 @@ class _LoginScreenState extends State<LoginScreen> {
             key: _formKey,
             child: Column(
               children: [
-                // Logo hoặc Icon cho đẹp (Tùy chọn)
-                Icon(
-                  Icons.shopping_bag_outlined,
-                  size: 80,
-                  color: Colors.black,
+                Container(
+                  padding: EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.black,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.shopping_bag_outlined,
+                    size: 60,
+                    color: Colors.white,
+                  ),
                 ),
-                SizedBox(height: 20),
+                SizedBox(height: 24),
                 Text(
                   _isLogin ? 'ĐĂNG NHẬP' : 'TẠO TÀI KHOẢN',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: 1.2),
+                ),
+                SizedBox(height: 10),
+                Text(
+                  _isLogin ? 'Chào mừng bạn quay lại!' : 'Bắt đầu hành trình của bạn',
+                  style: TextStyle(fontSize: 16, color: Colors.grey[600]),
                 ),
                 SizedBox(height: 40),
 
@@ -93,8 +104,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   decoration: InputDecoration(
                     labelText: 'Tên tài khoản',
                     prefixIcon: Icon(Icons.person_outline),
+                    filled: true,
+                    fillColor: Colors.grey[100],
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(color: Colors.black, width: 2),
                     ),
                   ),
                   validator: (value) =>
@@ -108,8 +126,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   decoration: InputDecoration(
                     labelText: 'Mật khẩu',
                     prefixIcon: Icon(Icons.lock_outline),
+                    filled: true,
+                    fillColor: Colors.grey[100],
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(color: Colors.black, width: 2),
                     ),
                   ),
                   obscureText: true,
@@ -128,11 +153,19 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: InputDecoration(
                       labelText: 'Email',
                       prefixIcon: Icon(Icons.email_outlined),
+                      filled: true,
+                      fillColor: Colors.grey[100],
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: Colors.black, width: 2),
                       ),
                     ),
                     validator: (value) {
+                      if (_isLogin) return null;
                       if (value!.isEmpty) return 'Vui lòng nhập Email';
                       if (!value.contains('@'))
                         return 'Email không đúng định dạng';
@@ -147,11 +180,19 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: InputDecoration(
                       labelText: 'Số điện thoại',
                       prefixIcon: Icon(Icons.phone_android_outlined),
+                      filled: true,
+                      fillColor: Colors.grey[100],
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(color: Colors.black, width: 2),
                       ),
                     ),
                     validator: (value) {
+                      if (_isLogin) return null;
                       if (value!.isEmpty) return 'Vui lòng nhập số điện thoại';
                       if (value.length < 10)
                         return 'Số điện thoại không hợp lệ';
@@ -168,9 +209,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.black,
                           foregroundColor: Colors.white,
-                          minimumSize: Size(double.infinity, 55),
+                          minimumSize: Size(double.infinity, 60),
+                          elevation: 0,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(30),
                           ),
                         ),
                         onPressed: _submit,
