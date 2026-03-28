@@ -48,9 +48,12 @@ class ProductDetailScreen extends StatelessWidget {
                 bottom: false,
                 child: Padding(
                   padding: const EdgeInsets.all(20.0),
-                  child: CachedNetworkImage(
-                    imageUrl: product.imageUrl,
-                    fit: BoxFit.contain,
+                  child: Hero(
+                    tag: 'product-${product.id}',
+                    child: CachedNetworkImage(
+                      imageUrl: product.imageUrl,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
