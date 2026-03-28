@@ -29,23 +29,22 @@ class ApiService {
   }
 
   // Thêm hàm tạo đơn hàng
-  static Future<bool> createOrder(Map<String, dynamic> orderData) async {
+  static Future<String?> createOrder(Map<String, dynamic> orderData) async {
     try {
       final response = await http.post(
-        Uri.parse(
-          '$baseUrl/orders',
-        ), // API route bên Node.js (bạn cần tạo route này sau)
+        Uri.parse('$baseUrl/orders'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode(orderData),
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        return true;
+        final data = json.decode(response.body);
+        return data['order']['_id']; // Trả về Order ID cục bộ
       }
-      return false;
+      return null;
     } catch (e) {
       print('Lỗi tạo đơn hàng: $e');
-      return false;
+      return null;
     }
   }
 
@@ -62,6 +61,28 @@ class ApiService {
     } catch (e) {
       print('Loi lay don hang: $e');
       return [];
+    }
+  }
+
+  // Hàm tạo link VNPay
+  static Future<String?> createVNPayUrl(String orderId, double amount) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/vnpay/create_payment_url'),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode({
+          'orderId': orderId,
+          'amount': amount,
+        }),
+      );
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        return data['url'];
+      }
+      return null;
+    } catch (e) {
+      print('Lỗi tạo link VNPay: $e');
+      return null;
     }
   }
 
