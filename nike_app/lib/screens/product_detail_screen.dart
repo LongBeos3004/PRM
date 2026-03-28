@@ -6,7 +6,7 @@ import '../providers/cart_provider.dart';
 import '../providers/favorite_provider.dart';
 import '../models/product.dart';
 
-class ProductDetailScreen extends StatelessWidget {
+class ProductDetailScreen extends StatefulWidget {
   // 1. Khai báo biến để nhận dữ liệu
   final Product product;
 
@@ -15,7 +15,15 @@ class ProductDetailScreen extends StatelessWidget {
     : super(key: key);
 
   @override
+  _ProductDetailScreenState createState() => _ProductDetailScreenState();
+}
+
+class _ProductDetailScreenState extends State<ProductDetailScreen> {
+  String? selectedSize;
+
+  @override
   Widget build(BuildContext context) {
+    final product = widget.product;
     return Scaffold(
       backgroundColor: Colors.white,
       extendBodyBehindAppBar: true,
@@ -104,6 +112,47 @@ class ProductDetailScreen extends StatelessWidget {
                       fontWeight: FontWeight.w900,
                     ),
                   ),
+                  SizedBox(height: 24),
+
+                  // -- BỘ CHỌN SIZE QUAN TRỌNG --
+                  Text(
+                    'Chọn Size (Bắt buộc)',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                  SizedBox(height: 12),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: ['38', '39', '40', '41', '42'].map((sizeStr) {
+                      bool isSelected = selectedSize == sizeStr;
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            selectedSize = sizeStr;
+                          });
+                        },
+                        child: Container(
+                          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: isSelected ? Colors.black : Colors.white,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: isSelected ? Colors.black : Colors.grey.shade300, 
+                              width: 2
+                            ),
+                          ),
+                          child: Text(
+                            sizeStr,
+                            style: TextStyle(
+                              color: isSelected ? Colors.white : Colors.black,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
                   SizedBox(height: 30),
 
                   // Tiêu đề Mô tả
@@ -146,11 +195,21 @@ class ProductDetailScreen extends StatelessWidget {
         child: SafeArea(
           child: ElevatedButton(
             onPressed: () {
-              Provider.of<CartProvider>(context, listen: false).addItem(product);
+              if (selectedSize == null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Vui lòng chọn size bạn mong muốn!'),
+                    backgroundColor: Colors.redAccent,
+                  ),
+                );
+                return;
+              }
+
+              Provider.of<CartProvider>(context, listen: false).addItem(product, selectedSize!);
 
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Đã thêm ${product.name} vào giỏ hàng'),
+                  content: Text('Đã thêm ${product.name} (Size: $selectedSize) vào giỏ hàng'),
                   duration: Duration(seconds: 2),
                   backgroundColor: Colors.black87, // Trông premium hơn xanh lá
                 ),

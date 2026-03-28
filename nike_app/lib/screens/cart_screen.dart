@@ -88,7 +88,7 @@ class CartScreen extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                             subtitle: Text(
-                              'SL: ${cartItems[i].quantity}  x  ${NumberFormat.currency(locale: 'vi_VN', symbol: 'đ').format(cartItems[i].price)}',
+                              'Size: ${cartItems[i].size} | SL: ${cartItems[i].quantity}  x  ${NumberFormat.currency(locale: 'vi_VN', symbol: 'đ').format(cartItems[i].price)}',
                               style: TextStyle(color: Colors.grey[600]),
                             ),
                             trailing: Text(
