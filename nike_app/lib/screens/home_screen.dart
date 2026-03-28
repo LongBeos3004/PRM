@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:nike_app/providers/auth_provider.dart';
 import 'package:nike_app/screens/admin_screen.dart';
 import 'package:provider/provider.dart';
@@ -278,11 +279,29 @@ class _HomeScreenState extends State<HomeScreen> {
               future: futureProducts,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return Padding(
-                    padding: const EdgeInsets.all(50.0),
-                    child: Center(
-                      child: CircularProgressIndicator(color: Colors.black),
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics: NeverScrollableScrollPhysics(),
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      childAspectRatio: 0.7,
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 16,
                     ),
+                    itemCount: 4,
+                    itemBuilder: (context, index) {
+                      return Shimmer.fromColors(
+                        baseColor: Colors.grey[300]!,
+                        highlightColor: Colors.grey[100]!,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                        ),
+                      );
+                    },
                   );
                 } else if (snapshot.hasError) {
                   return Center(child: Text('Lỗi: ${snapshot.error}'));
@@ -374,20 +393,23 @@ class _HomeScreenState extends State<HomeScreen> {
                                     child: Container(
                                       color: Colors.grey[100],
                                       width: double.infinity,
-                                      child: CachedNetworkImage(
-                                        imageUrl: product.imageUrl,
-                                        fit: BoxFit.cover,
-                                        placeholder: (context, url) => Center(
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: Colors.grey,
-                                          ),
-                                        ),
-                                        errorWidget: (context, url, error) =>
-                                            Icon(
-                                              Icons.broken_image,
+                                      child: Hero(
+                                        tag: 'product-${product.id}',
+                                        child: CachedNetworkImage(
+                                          imageUrl: product.imageUrl,
+                                          fit: BoxFit.cover,
+                                          placeholder: (context, url) => Center(
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
                                               color: Colors.grey,
                                             ),
+                                          ),
+                                          errorWidget: (context, url, error) =>
+                                              Icon(
+                                                Icons.broken_image,
+                                                color: Colors.grey,
+                                              ),
+                                        ),
                                       ),
                                     ),
                                   ),
